@@ -13,7 +13,7 @@ sleep 2
 for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill -9 "$p" 2>/dev/null; done
 set -a; . ./.env; set +a
 export PYTHONPATH=src
-TSIP=${TSIP:-100.117.58.12}; PORT=${UI_PORT:-8765}
+TSIP=${UI_HOST:-${TSIP:-127.0.0.1}}; PORT=${UI_PORT:-8765}
 mkdir -p logs
 setsid nohup .venv/bin/python -m uvicorn trag.server.app:app --host "$TSIP" --port "$PORT" --log-level warning \
   > logs/workbench.log 2>&1 &

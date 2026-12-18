@@ -49,3 +49,7 @@ data/layers/primekg/edges.csv
 paper.pdf
 
 .DS_Store
+
+# ── private working notes (agent memory, handover) ─────────────────────────────
+.claude/
+HANDOVER.md

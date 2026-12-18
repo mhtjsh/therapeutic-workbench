@@ -6,11 +6,12 @@
 #   scripts/publish_cloudflare.sh --bg     # start in the background, write the URL to logs/tunnel_url.txt
 set -uo pipefail
 cd "$(dirname "$0")/.."
+set -a; [ -f .env ] && . ./.env; set +a
 CF="tools/bin/cloudflared"
 PORT="${UI_PORT:-8765}"
 [ -x "$CF" ] || { echo "cloudflared missing at $CF"; exit 1; }
 
-curl -fsS -o /dev/null "http://100.117.58.12:${PORT}/" || { echo "workbench is not up — run scripts/serve_all.sh first"; exit 1; }
+curl -fsS -o /dev/null "http://${UI_HOST:-127.0.0.1}:${PORT}/" || { echo "workbench is not up — run scripts/serve_all.sh first"; exit 1; }
 
 AUTH="$(grep -oP '(?<=^UI_AUTH=).*' .env 2>/dev/null || echo unset)"
 if [ "$AUTH" != "on" ]; then
@@ -31,7 +32,7 @@ fi
 
 mkdir -p logs
 if [ "${1:-}" = "--bg" ]; then
-  nohup "$CF" tunnel --no-autoupdate --url "http://100.117.58.12:${PORT}" > logs/cloudflared.log 2>&1 &
+  nohup "$CF" tunnel --no-autoupdate --url "http://${UI_HOST:-127.0.0.1}:${PORT}" > logs/cloudflared.log 2>&1 &
   echo "starting…"
   for _ in $(seq 1 30); do
     URL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' logs/cloudflared.log | head -1 || true)"
@@ -56,5 +57,5 @@ if [ "${1:-}" = "--bg" ]; then
   fi
   echo "Stop with: pkill -f 'cloudflared tunnel'"
 else
-  exec "$CF" tunnel --no-autoupdate --url "http://100.117.58.12:${PORT}"
+  exec "$CF" tunnel --no-autoupdate --url "http://${UI_HOST:-127.0.0.1}:${PORT}"
 fi

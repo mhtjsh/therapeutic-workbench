@@ -1,6 +1,6 @@
 # Deploying the Therapeutic Workbench
 
-From a clone to a running system. Read `README.md` for what the thing *does* and
+From a clone to a running system. Read `README.md` (and `docs/TECHNICAL_REPORT.md` for the numbers) for what the thing *does* and
 what its numbers mean; this file is only about getting it up.
 
 ## What you need

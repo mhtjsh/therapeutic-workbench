@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D272A"/></marker></defs>
+<rect width="1600" height="940" fill="#FBFAF6"/>
+<text x="40" y="52" font-size="30" font-weight="800" fill="#1D272A" text-anchor="start">Therapeutic Workbench</text>
+<text x="40" y="80" font-size="17" font-weight="400" fill="#5B6A6E" text-anchor="start">From a plain-language question to a calibrated, physics-checked decision. Every step names its evidence.</text>
+<rect x="40" y="120" width="300" height="120" rx="14" fill="#fff" stroke="#1D272A" stroke-width="2"/>
+<text x="60" y="152" font-size="14" font-weight="800" fill="#2F6FA8" text-anchor="start">1  QUESTION</text>
+<text x="60" y="182" font-size="19" font-weight="600" fill="#1D272A" text-anchor="start">&quot;Best drugs for IBD</text>
+<text x="60" y="208" font-size="19" font-weight="600" fill="#1D272A" text-anchor="start">from cardiac pathology?&quot;</text>
+<rect x="40" y="290" width="300" height="440" rx="14" fill="#fff" stroke="#2EA38F" stroke-width="2"/>
+<text x="60" y="322" font-size="14" font-weight="800" fill="#2EA38F" text-anchor="start">2  EVIDENCE LAYERS</text>
+<text x="60" y="346" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">independent graphs, joined only on ids</text>
+<rect x="58" y="366" width="264" height="46" rx="10" fill="#2F6FA81A" stroke="#2F6FA8" stroke-width="1.5"/>
+<text x="72" y="386" font-size="16" font-weight="700" fill="#2F6FA8" text-anchor="start">OptimusKG</text>
+<text x="72" y="404" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">base: 14,920 drugs</text>
+<rect x="58" y="422" width="264" height="46" rx="10" fill="#2EA38F1A" stroke="#2EA38F" stroke-width="1.5"/>
+<text x="72" y="442" font-size="16" font-weight="700" fill="#2EA38F" text-anchor="start">PrimeKG</text>
+<text x="72" y="460" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">second curated graph</text>
+<rect x="58" y="478" width="264" height="46" rx="10" fill="#7B5EA71A" stroke="#7B5EA7" stroke-width="1.5"/>
+<text x="72" y="498" font-size="16" font-weight="700" fill="#7B5EA7" text-anchor="start">Hetionet</text>
+<text x="72" y="516" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">BindingDB binding</text>
+<rect x="58" y="534" width="264" height="46" rx="10" fill="#F2B1341A" stroke="#F2B134" stroke-width="1.5"/>
+<text x="72" y="554" font-size="16" font-weight="700" fill="#F2B134" text-anchor="start">STRING v12</text>
+<text x="72" y="572" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">weighted PPI</text>
+<rect x="58" y="590" width="264" height="46" rx="10" fill="#C7466B1A" stroke="#C7466B" stroke-width="1.5"/>
+<text x="72" y="610" font-size="16" font-weight="700" fill="#C7466B" text-anchor="start">UniProt</text>
+<text x="72" y="628" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">domains, binding sites</text>
+<rect x="58" y="646" width="264" height="46" rx="10" fill="#5FA35A1A" stroke="#5FA35A" stroke-width="1.5"/>
+<text x="72" y="666" font-size="16" font-weight="700" fill="#5FA35A" text-anchor="start">PubMed + CT.gov</text>
+<text x="72" y="684" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">live, scored after ranking</text>
+<line x1="190" y1="240" x2="190" y2="288" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<rect x="400" y="120" width="330" height="230" rx="14" fill="#fff" stroke="#2F6FA8" stroke-width="2"/>
+<text x="420" y="152" font-size="14" font-weight="800" fill="#2F6FA8" text-anchor="start">3  PRECISE RETRIEVAL</text>
+<text x="420" y="184" font-size="15" font-weight="400" fill="#1D272A" text-anchor="start">•  NLU first: lay terms, exclusions, filters</text>
+<text x="420" y="214" font-size="15" font-weight="400" fill="#1D272A" text-anchor="start">•  TxGemma-9B extracts entities only</text>
+<text x="420" y="244" font-size="15" font-weight="400" fill="#1D272A" text-anchor="start">•  Entity linker: exact, alias, fuzzy</text>
+<text x="420" y="274" font-size="15" font-weight="400" fill="#1D272A" text-anchor="start">•  26 typed read-only Cypher templates</text>
+<text x="420" y="304" font-size="15" font-weight="400" fill="#1D272A" text-anchor="start">•  No free-form text2cypher on the main path</text>
+<line x1="340" y1="180" x2="398" y2="180" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<rect x="400" y="400" width="330" height="330" rx="14" fill="#fff" stroke="#2F6FA8" stroke-width="2"/>
+<text x="420" y="432" font-size="14" font-weight="800" fill="#2F6FA8" text-anchor="start">4  REPURPOSING ENGINE</text>
+<text x="420" y="456" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">17 evidence channels, all 14,920 drugs</text>
+<text x="420" y="486" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ gene_direct</text>
+<text x="570" y="486" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ ppi_proximity</text>
+<text x="420" y="512" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ pathway</text>
+<text x="570" y="512" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ go_bp / mf / cc</text>
+<text x="420" y="538" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ tissue</text>
+<text x="570" y="538" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ pheno_treat / adr</text>
+<text x="420" y="564" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ dis_transfer</text>
+<text x="570" y="564" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ drug_transfer</text>
+<text x="420" y="590" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ exposure</text>
+<text x="570" y="590" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ txgnn</text>
+<text x="420" y="616" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ string_prox</text>
+<text x="570" y="616" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ het_binds</text>
+<text x="420" y="642" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ kg_consensus</text>
+<text x="570" y="642" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ chem_similarity</text>
+<text x="420" y="668" font-size="13" font-weight="400" fill="#1D272A" text-anchor="start">▪ domain_share</text>
+<rect x="420" y="692" width="290" height="28" rx="8" fill="#2F6FA822" stroke="#2F6FA8" stroke-width="1.5"/>
+<text x="565" y="711" font-size="14" font-weight="600" fill="#2F6FA8" text-anchor="middle">XGBoost + logistic, rank-averaged</text>
+<line x1="565" y1="350" x2="565" y2="398" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<line x1="340" y1="510" x2="398" y2="510" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<rect x="790" y="120" width="380" height="610" rx="14" fill="#FFF4EF" stroke="#E4572E" stroke-width="3"/>
+<text x="812" y="154" font-size="14" font-weight="800" fill="#E4572E" text-anchor="start">CORNERSTONE 1</text>
+<text x="812" y="184" font-size="24" font-weight="800" fill="#1D272A" text-anchor="start">Uncertainty quantification</text>
+<rect x="810" y="210" width="340" height="90" rx="10" fill="#fff" stroke="#E4572E" stroke-width="1.5"/>
+<text x="826" y="240" font-size="17" font-weight="700" fill="#E4572E" text-anchor="start">Isotonic calibration</text>
+<text x="826" y="264" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">ECE 0.618 → 0.0008 on held-out diseases</text>
+<rect x="810" y="312" width="340" height="90" rx="10" fill="#fff" stroke="#E4572E" stroke-width="1.5"/>
+<text x="826" y="342" font-size="17" font-weight="700" fill="#E4572E" text-anchor="start">Label-conditional conformal sets</text>
+<text x="826" y="366" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">Mondrian strata by disease difficulty;</text>
+<text x="826" y="386" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">0.908 coverage at 0.90</text>
+<rect x="810" y="414" width="340" height="90" rx="10" fill="#fff" stroke="#E4572E" stroke-width="1.5"/>
+<text x="826" y="444" font-size="17" font-weight="700" fill="#E4572E" text-anchor="start">Diffuse-ranking uncertainty</text>
+<text x="826" y="468" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">top-k / top-p: a flat ranking lowers</text>
+<text x="826" y="488" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">every confidence</text>
+<rect x="810" y="516" width="340" height="90" rx="10" fill="#fff" stroke="#E4572E" stroke-width="1.5"/>
+<text x="826" y="546" font-size="17" font-weight="700" fill="#E4572E" text-anchor="start">8 confounder tests</text>
+<text x="826" y="570" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">degree prior, ontology leak,</text>
+<text x="826" y="590" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">comorbidity, hub gene, one source, ...</text>
+<rect x="810" y="618" width="340" height="90" rx="10" fill="#fff" stroke="#E4572E" stroke-width="1.5"/>
+<text x="826" y="648" font-size="17" font-weight="700" fill="#E4572E" text-anchor="start">Decision policy</text>
+<text x="826" y="672" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">explicit utility: 1 confirmed hit = 200</text>
+<text x="826" y="692" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">wasted follow-ups</text>
+<line x1="730" y1="560" x2="788" y2="560" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1230" y="120" width="330" height="610" rx="14" fill="#EFF6FB" stroke="#2F6FA8" stroke-width="3"/>
+<text x="1252" y="154" font-size="14" font-weight="800" fill="#2F6FA8" text-anchor="start">CORNERSTONE 2</text>
+<text x="1252" y="184" font-size="24" font-weight="800" fill="#1D272A" text-anchor="start">Physics calibration</text>
+<text x="1252" y="208" font-size="13" font-weight="400" fill="#5B6A6E" text-anchor="start">absolute molecular criteria, last stage</text>
+<rect x="1250" y="226" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="249" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">descriptors</text>
+<text x="1400" y="249" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">druglikeness</text>
+<rect x="1250" y="267" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="290" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">ionization</text>
+<text x="1400" y="290" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">BBB / CNS exposure</text>
+<rect x="1250" y="308" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="331" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">chemotype</text>
+<text x="1400" y="331" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">structural novelty</text>
+<rect x="1250" y="349" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="372" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">property envelope</text>
+<text x="1400" y="372" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">vs drugs used here</text>
+<rect x="1250" y="390" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="413" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">toxicophore</text>
+<text x="1400" y="413" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">structural alerts</text>
+<rect x="1250" y="431" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="454" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">herg</text>
+<text x="1400" y="454" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">QT risk rule</text>
+<rect x="1250" y="472" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="495" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">clearance</text>
+<text x="1400" y="495" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">route, no vote</text>
+<rect x="1250" y="513" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="536" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">ChEMBL binding</text>
+<text x="1400" y="536" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">measured, on demand</text>
+<rect x="1250" y="554" width="290" height="35" rx="8" fill="#fff" stroke="#2F6FA8" stroke-width="1.3"/>
+<text x="1264" y="577" font-size="14.5" font-weight="700" fill="#2F6FA8" text-anchor="start">structure</text>
+<text x="1400" y="577" font-size="12.5" font-weight="400" fill="#5B6A6E" text-anchor="start">AlphaFold / PDB</text>
+<text x="1252" y="618" font-size="13.5" font-weight="600" fill="#1D272A" text-anchor="start">Each tool reports a verdict, a confidence</text>
+<text x="1252" y="638" font-size="13.5" font-weight="600" fill="#1D272A" text-anchor="start">and its own limits. Vote weight comes from</text>
+<text x="1252" y="658" font-size="13.5" font-weight="600" fill="#1D272A" text-anchor="start">held-out accuracy. Disagreement is shown,</text>
+<text x="1252" y="678" font-size="13.5" font-weight="600" fill="#1D272A" text-anchor="start">never averaged away. No docking claims.</text>
+<line x1="1170" y1="560" x2="1228" y2="560" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40" y="770" width="1100" height="150" rx="14" fill="#fff" stroke="#1D272A" stroke-width="2.5"/>
+<text x="60" y="802" font-size="14" font-weight="800" fill="#5FA35A" text-anchor="start">5  DECISION AND ANSWER</text>
+<rect x="60" y="818" width="130" height="30" rx="15" fill="#5FA35A22" stroke="#5FA35A" stroke-width="1.5"/>
+<text x="125.0" y="839" font-size="14" font-weight="600" fill="#5FA35A" text-anchor="middle">PRIORITISE</text>
+<rect x="200" y="818" width="120" height="30" rx="15" fill="#F2B13422" stroke="#F2B134" stroke-width="1.5"/>
+<text x="260.0" y="839" font-size="14" font-weight="600" fill="#F2B134" text-anchor="middle">WATCHLIST</text>
+<rect x="330" y="818" width="120" height="30" rx="15" fill="#C7466B22" stroke="#C7466B" stroke-width="1.5"/>
+<text x="390.0" y="839" font-size="14" font-weight="600" fill="#C7466B" text-anchor="middle">DISCARD</text>
+<text x="60" y="878" font-size="15.5" font-weight="400" fill="#1D272A" text-anchor="start">Calibrated P, conformal set, flags, physics verdict and the exact graph edges behind every claim.</text>
+<text x="60" y="902" font-size="13.5" font-weight="400" fill="#5B6A6E" text-anchor="start">Candidates are computational hypotheses, never clinical advice.</text>
+<text x="520" y="836" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">2D / 3D knowledge subgraph</text>
+<text x="520" y="858" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">claim traced to edges and papers</text>
+<text x="830" y="836" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">Answer, Workbench, Physics views</text>
+<text x="830" y="858" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">light and dark themes</text>
+<line x1="1360" y1="732" x2="1360" y2="768" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<line x1="980" y1="732" x2="980" y2="768" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1180" y="770" width="380" height="150" rx="14" fill="#fff" stroke="#5B6A6E" stroke-width="1.5"/>
+<text x="1200" y="802" font-size="13" font-weight="800" fill="#5B6A6E" text-anchor="start">VALIDATION, REPORTED HONESTLY</text>
+<text x="1200" y="832" font-size="13.5" font-weight="400" fill="#1D272A" text-anchor="start">•  Full ranking of 14,920 drugs, AP not AUROC</text>
+<text x="1200" y="854" font-size="13.5" font-weight="400" fill="#1D272A" text-anchor="start">•  80/10/10 disease split, TxGNN never sees test</text>
+<text x="1200" y="876" font-size="13.5" font-weight="400" fill="#1D272A" text-anchor="start">•  repoDB failed trials: composite AUROC 0.496</text>
+<text x="1200" y="898" font-size="13.5" font-weight="400" fill="#1D272A" text-anchor="start">•  Held-out accuracy for every physics tool</text>
+</svg>

@@ -16,6 +16,9 @@ def main():
     ap.add_argument("--pre", type=int, default=300); ap.add_argument("--ft", type=int, default=300)
     ap.add_argument("--dim", type=int, default=128); ap.add_argument("--ddi", action="store_true")
     ap.add_argument("--seed", type=int, default=0); ap.add_argument("--batch", type=int, default=200000)
+    # zeroshot mode only. Defaults (0.10 / 0.05) reproduce the original runs; 0.10 / 0.10 is the 80/10/10
+    # disease split (train / validation / test), see scripts/46_split_80_10_10.sh
+    ap.add_argument("--test-frac", type=float, default=0.10); ap.add_argument("--val-frac", type=float, default=0.05)
     a = ap.parse_args()
     torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
     dev = torch.device("cuda")
@@ -34,7 +37,7 @@ def main():
         test, val, train = pos[perm[:nte]], pos[perm[nte:nte + nva]], pos[perm[nte + nva:]]
         neg_train = neg
     elif a.mode == "zeroshot":
-        pd_ = rng.permutation(pos_dis); nt = int(0.1 * len(pd_)); nv = int(0.05 * len(pd_))
+        pd_ = rng.permutation(pos_dis); nt = int(a.test_frac * len(pd_)); nv = int(a.val_frac * len(pd_))
         te_d, va_d = set(pd_[:nt]), set(pd_[nt:nt + nv])
         m_te = np.array([d in te_d for d in pos[:, 1]]); m_va = np.array([d in va_d for d in pos[:, 1]])
         test, val, train = pos[m_te], pos[m_va], pos[~m_te & ~m_va]
