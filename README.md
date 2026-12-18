@@ -278,7 +278,7 @@ ends at 2023, so the windows are 2019-20 and 2021-23.
 Read this carefully. (1) The full ensemble **collapses to chance**: trees fit on drugs with long histories learn proxies for "well studied",
 which a new drug lacks, and it also memorises TxGNN scores on training pairs. (2) The logistic model on history-free features works, with
 AP 0.163 and median rank 200, but **we tried four variants on this one test fold and picked the best**, so 0.163 is optimistic and there is no
-untouched fold behind it. (3) Conformal coverage does **not** hold under this shift: **0.76 at a 0.90 target**. The guarantee assumes
+untouched fold behind it. (3) Conformal coverage does **not** hold under this shift: **0.81 at a 0.90 target (shipped scheme; pooled 0.76)**. The guarantee assumes
 exchangeability and a time split breaks it. (4) The composite does not beat the gene_direct channel on AP, only on median rank.
 
 ---
@@ -313,6 +313,17 @@ question
 * **Retrieval is not novel**: OptimusKG, KG-RAG/SPOKE and text-to-Cypher on PrimeKG precede it.
 * TxGNN's published 0.913 uses one sampled negative per positive (chance about 0.5). It is not comparable to the
   full-ranking AP above.
+
+### Capabilities and limits, in one table
+
+| capability | what is measured | limit |
+|---|---|---|
+| Rank all 14,920 drugs for a disease with a calibrated probability | Yes. Disease split AP 0.172 (80/10/10), 2.4x the popularity prior | Ranks trial-worthiness, not efficacy (repoDB approved vs failed AUROC 0.496) |
+| Calibration (ECE) | Yes: ECE 0.00024 on the 80/10/10 test diseases | Calibrated to the recorded-indication label; unknown pairs are treated as negatives |
+| Conformal coverage at a 0.90 target | 0.908 (900/200/200), 0.890 (80/10/10) | 0.808 under the time split: the guarantee needs exchangeability and a time shift breaks it |
+| Propose indications for a drug with no history (cold start) | Partly: history-free logistic AP 0.163, median rank 200 | Four variants tried on one test fold, so optimistic; the ensemble collapses to chance (AP 0.0005); does not beat the gene_direct channel on AP |
+| Physical plausibility screen | Yes, 9 tools; BBB balanced accuracy 0.727 (B3DB, 7,805) | Weaker than published ML (0.85-0.91 AUROC); hERG 0.628; descriptors near chance; no docking or binding free energy |
+| Biologics and drugs without a structure | Ranked by graph evidence | Marked not assessable by the physics tools; SMILES covers 67.8% of drugs |
 
 ## Known limits
 
