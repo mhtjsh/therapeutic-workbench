@@ -4,6 +4,10 @@ A research workbench, not a chatbot. A disease goes in; a **calibrated, confound
 14,920 drugs** comes out, with the evidence named in every layer of the graph and a probability that means
 what it says. Served on the Tailscale IP.
 
+> **Running it:** see [DEPLOY.md](DEPLOY.md). `cp .env.example .env`, fill it in, then
+> `scripts/00_bootstrap.sh` goes from clone to a serving system in eight idempotent steps.
+
+
     scripts/serve_all.sh        →  http://100.117.58.12:8765        (tailnet)
     scripts/publish_cloudflare.sh --bg                               (public, open, no key)
 
