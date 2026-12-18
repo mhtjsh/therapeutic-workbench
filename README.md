@@ -151,7 +151,7 @@ rate a popularity prior alone scores AUROC 0.941.
 | random | 0.494 | 0.003 | 0.002 | 7,504 |
 | *MSI, published (1,661 drugs)* | *0.705* | *0.091* | *0.347* | n/a |
 
-Not a controlled comparison with MSI: different graph, different indication set, and MSI holds out drugs where
+The strictest split is the [80/10/10 below](#the-80--10--10-split) (composite AP 0.172, 2.4x the popularity prior); in the 900/200/200 fit the TxGNN embeddings were trained on edge-level, not disease-level, holdout (see `report.mode` in `cache/combiner.json`), so TxGNN had seen most drugs of the test diseases; treat those numbers as an upper bound. Not a controlled comparison with MSI: different graph, different indication set, and MSI holds out drugs where
 we hold out diseases.
 
 **Where it does not work, stated plainly.** On the repoDB benchmark, which includes genuinely failed trials, the
@@ -222,7 +222,39 @@ set -a; . ./.env; set +a; export PYTHONPATH=src
 
 ## The 80 / 10 / 10 split
 
-SPLIT_PLACEHOLDER
+Disease-level split, no disease in two folds: **80% train, 10% calibrate, 10% test**. Run it end to end with
+`scripts/46_split_80_10_10.sh` (about 40 minutes on one GPU).
+
+| fold | share | diseases | what it does | does TxGNN see its drugs? |
+|---|---|---|---|---|
+| train | 80% | 1,559 | fits the 24-feature ensemble (sampled negatives) | yes |
+| calibrate | 10% | 197 | isotonic calibration, conformal quantiles | **no** |
+| test | 10% | 197 | everything below | **no** |
+
+The share is taken over every disease with a recorded indication; 394 of them were held out of TxGNN's training
+and split evenly into calibrate and test. TxGNN reaches those diseases only through its zero-shot disease module.
+Trained model: `runs/split801010_v1/` (embeddings in the repo; the 108 MiB `model.pt` is a
+[release asset](https://github.com/mhtjsh/therapeutic-workbench/releases/tag/split-80-10-10-v1) because GitHub caps repo files at 100 MiB).
+Fitted combiner: `cache/combiner_split801010.json`.
+
+Full ranking of all 14,920 drugs for the 197 test diseases (base rate 1 in 531):
+
+| method | median AUROC | mean AP | Recall@50 | median rank |
+|---|---|---|---|---|
+| **composite (ensemble)** | 0.962 | **0.172** | 0.350 | **166** |
+| degree prior | 0.937 | 0.071 | 0.174 | 550 |
+| dis_transfer | 0.750 | 0.073 | 0.189 | 1,175 |
+| TxGNN channel alone | 0.864 | 0.010 | 0.006 | 1,310 |
+| random | 0.491 | 0.003 | 0.004 | 7,561 |
+
+Uncertainty on the same held-out diseases: ECE **0.618 → 0.00024** after isotonic (Brier 0.00195). Conformal coverage is
+**0.949 at a 0.95 target, 0.890 at 0.90, 0.771 at 0.80, 0.466 at 0.50**, and by difficulty band 0.941, 0.917, 0.934,
+0.881 at 0.90. It under-covers slightly at the 0.90 level, where the shipped 900/200/200 fit reports 0.908.
+
+**Read this next to the headline table, not instead of it.** Mean AP falls from 0.276 to 0.172 here. The two numbers
+are not a controlled comparison (different diseases, and about 1,559 rather than 900 training diseases), but the
+direction is what you would expect if the earlier split flattered the model, and this is the stricter number. We have not run an ablation that isolates the cause. The
+composite still beats the popularity prior by 2.4x on AP. We quote the 80/10/10 figure as the conservative one.
 
 ---
 
