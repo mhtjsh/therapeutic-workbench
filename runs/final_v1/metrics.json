@@ -1,0 +1,15 @@
+{
+ "mode": "final",
+ "args": {
+  "mode": "final",
+  "name": "final_v1",
+  "pre": 150,
+  "ft": 200,
+  "dim": 128,
+  "ddi": false,
+  "seed": 0,
+  "batch": 200000
+ },
+ "n_train": 58517,
+ "n_test": 0
+}
