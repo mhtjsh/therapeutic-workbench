@@ -131,7 +131,7 @@
 <text x="520" y="836" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">2D / 3D knowledge subgraph</text>
 <text x="520" y="858" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">claim traced to edges and papers</text>
 <text x="830" y="836" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">Answer, Workbench, Physics views</text>
-<text x="830" y="858" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">light and dark themes</text>
+<text x="830" y="858" font-size="15" font-weight="600" fill="#1D272A" text-anchor="start">provenance for every claim</text>
 <line x1="1360" y1="732" x2="1360" y2="768" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
 <line x1="980" y1="732" x2="980" y2="768" stroke="#1D272A" stroke-width="3" marker-end="url(#a)"/>
 <rect x="1180" y="770" width="380" height="150" rx="14" fill="#fff" stroke="#5B6A6E" stroke-width="1.5"/>

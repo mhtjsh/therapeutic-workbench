@@ -22,6 +22,9 @@ means what it says, and a physical-chemistry verdict that is allowed to disagree
 
 <p align="center"><img src="docs/img/figure1-system.svg" alt="Figure 1: question, evidence layers, retrieval, repurposing engine, the two cornerstones, decision" width="100%"></p>
 
+<p align="center"><img src="docs/img/system-3d.png" alt="The system as a 3D force graph" width="70%"></p>
+<sub>The same system as a 3D force graph (orbit it interactively on the <a href="https://mhtjsh.github.io/therapeutic-rag/#graph3d">project page</a>).</sub>
+
 <sub><b>Figure 1.</b> A question is resolved against independent knowledge graphs by typed, read-only queries and scored by 17 evidence
 channels. The two cornerstones come after: calibrated uncertainty (isotonic, conformal, confounder screens, diffuse-ranking
 discount), then nine physical checks that may disagree with the ranker. The output is a decision with its provenance.
@@ -196,6 +199,12 @@ $EDITOR .env                      # HF_TOKEN, NEO4J_PASSWORD, UI_TOKEN
 scripts/00_bootstrap.sh           # python, node, llama.cpp (pinned), TxGemma GGUF, data, Neo4j, frontend
 scripts/serve_all.sh              # Neo4j + llama-server + the workbench at http://127.0.0.1:8765
 ```
+
+**Where does the Neo4j password come from?** You choose it. Put any password of 8+ characters in `NEO4J_PASSWORD` in `.env`
+*before* the first `docker compose up` (`scripts/00_bootstrap.sh` does that step). Docker creates the database user with it, and the
+workbench reads the same variable to connect. It is only applied while `neo4j/data` is empty: after the first start it lives inside the
+store, so changing `.env` later does nothing (delete `neo4j/data` and re-import to reset). `UI_TOKEN` is also yours to generate
+(`openssl rand -hex 32`); only `HF_TOKEN` comes from outside (huggingface.co/settings/tokens).
 
 Eight idempotent steps (`py node llama model data kg neo4j frontend`); each skips work already done, so a re-run
 costs only the step that failed. `google/txgemma-9b-chat` is license-gated on Hugging Face: accept its terms with
