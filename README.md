@@ -125,14 +125,6 @@ What keeps it honest:
 <td><sub><b>Answer.</b> A plain statement first, then every claim with its source.</sub></td>
 <td><sub><b>Workbench.</b> Candidates, flags, the knowledge subgraph (2D and real WebGL 3D) and the evidence.</sub></td>
 </tr>
-<tr>
-<td><img src="docs/img/landing-dark.png" alt="Dark theme"></td>
-<td><img src="docs/img/physics-dark.png" alt="Physics view, dark theme"></td>
-</tr>
-<tr>
-<td><sub>Light and dark themes.</sub></td>
-<td><sub>The same screens in dark.</sub></td>
-</tr>
 </table>
 
 ---
@@ -255,6 +247,30 @@ Uncertainty on the same held-out diseases: ECE **0.618 → 0.00024** after isoto
 are not a controlled comparison (different diseases, and about 1,559 rather than 900 training diseases), but the
 direction is what you would expect if the earlier split flattered the model, and this is the stricter number. We have not run an ablation that isolates the cause. The
 composite still beats the popularity prior by 2.4x on AP. We quote the 80/10/10 figure as the conservative one.
+
+### Time split: train through 2018, calibrate on drugs approved 2019-2020, test on 2021-2023
+
+`scripts/48_temporal_split.sh`. Held drugs (approved after 2018) lose their indication, phenotype and contraindication rows
+in every feature, and TxGNN is retrained without their pairs (`runs/temporal_v1`; the 108 MiB `model.pt` is not in git). This is the
+cold-start case: a drug with no recorded indication. Undated drugs (about a third of pairs) stay as background; OptimusKG
+ends at 2023, so the windows are 2019-20 and 2021-23.
+
+| variant (all on the same 473 test diseases) | mean AP | Recall@50 | median rank |
+|---|---|---|---|
+| ensemble, all features | 0.0005 | 0.000 | 3,840 |
+| ensemble, history-free | 0.0016 | 0.005 | 2,079 |
+| logistic, history-free, no TxGNN | 0.079 | 0.202 | 539 |
+| **logistic, history-free (shipped variant)** | **0.163** | **0.411** | **200** |
+| gene_direct channel alone | 0.103 | 0.308 | 2,188 |
+| TxGNN channel alone | 0.103 | 0.307 | 535 |
+| popularity prior | 0.0001 | 0.000 | 12,859 |
+| random | 0.0006 | 0.002 | 7,770 |
+
+Read this carefully. (1) The full ensemble **collapses to chance**: trees fit on drugs with long histories learn proxies for "well studied",
+which a new drug lacks, and it also memorises TxGNN scores on training pairs. (2) The logistic model on history-free features works, with
+AP 0.163 and median rank 200, but **we tried four variants on this one test fold and picked the best**, so 0.163 is optimistic and there is no
+untouched fold behind it. (3) Conformal coverage does **not** hold under this shift: **0.76 at a 0.90 target**. The guarantee assumes
+exchangeability and a time split breaks it. (4) The composite does not beat the gene_direct channel on AP, only on median rank.
 
 ---
 

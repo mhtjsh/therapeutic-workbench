@@ -1,0 +1,18 @@
+{
+ "mode": "temporal",
+ "args": {
+  "mode": "temporal",
+  "name": "temporal_v1",
+  "pre": 150,
+  "ft": 200,
+  "dim": 128,
+  "ddi": false,
+  "seed": 0,
+  "batch": 200000,
+  "test_frac": 0.1,
+  "val_frac": 0.05,
+  "held_drugs": "cache/temporal_held_drugs_2018.npy"
+ },
+ "n_train": 56477,
+ "n_test": 0
+}

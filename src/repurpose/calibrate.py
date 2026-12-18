@@ -223,7 +223,8 @@ class Ensemble:
             self.booster = xgb.XGBClassifier(
                 n_estimators=300, max_depth=4, learning_rate=0.06, subsample=0.8, colsample_bytree=0.8,
                 reg_lambda=2.0, min_child_weight=8, scale_pos_weight=float((len(y) - pos) / pos),
-                tree_method="hist", n_jobs=8, random_state=seed, eval_metric="aucpr")
+                tree_method="hist", n_jobs=8, random_state=seed, eval_metric="aucpr",
+                device=__import__("os").environ.get("TRAG_XGB_DEVICE", "cpu"))   # TRAG_XGB_DEVICE=cuda trains the trees on the GPU
             self.booster.fit(X, y)
         return self
 

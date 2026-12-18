@@ -41,6 +41,10 @@ ap.add_argument("--temporal", default="", metavar="C1,C2",
                      "first approved in (C1, C2], test on drugs approved after C2. The held drugs' indication, phenotype "
                      "and contraindication rows are removed from every feature, so nothing about them is known in advance. "
                      "Pair with a TxGNN run trained with --mode temporal.")
+ap.add_argument("--cold-start", action="store_true",
+                help="drop every feature that depends on a drug's own recorded history (dis_transfer, pheno_treat, pheno_adr, "
+                     "prior_nind and their raw copies). For drugs with no indications yet those are blind, and a model trained "
+                     "to lean on them collapses on new drugs (see the temporal split).")
 a = ap.parse_args(); rng = np.random.default_rng(a.seed); t0 = time.time()
 
 M = build_matrices()
@@ -68,9 +72,11 @@ if a.no_chem: drop.add("chem_similarity")
 if bank.chem is None and not a.no_chem:
     print(f"!! molecular-structure channel unavailable ({bank.chem_unavailable}); dropping it", flush=True)
     drop.add("chem_similarity")
+if a.cold_start: drop |= {"dis_transfer", "pheno_treat", "pheno_adr"}
+AUG_USE = [x for x in AUG if not (a.cold_start and x in ("prior_nind", "raw_dis_transfer", "raw_pheno_treat", "n_pos_channels"))]
 BASE = [c for c in CHANNELS if c not in drop and (tx or c != "txgnn")]
-cidx = [CHANNELS.index(c) for c in BASE] + [len(CHANNELS) + i for i in range(len(AUG))]
-USE = BASE + AUG
+cidx = [CHANNELS.index(c) for c in BASE] + [len(CHANNELS) + AUG.index(x) for x in AUG_USE]
+USE = BASE + AUG_USE
 print(f"channels={len(USE)} txgnn={'yes' if tx else 'no'} "
       f"chem={'yes' if 'chem_similarity' in BASE else 'no'} drugs={nD} "
       f"{('dropped=' + ','.join(sorted(drop))) if drop else ''} ({time.time()-t0:.0f}s)", flush=True)

@@ -128,7 +128,7 @@ def figure1() -> None:
     text(60, 878, "Calibrated P, conformal set, flags, physics verdict and the exact graph edges behind every claim.", 15.5)
     text(60, 902, "Candidates are computational hypotheses, never clinical advice.", 13.5, 400, MUTE)
     text(520, 836, "2D / 3D knowledge subgraph", 15, 600); text(520, 858, "claim traced to edges and papers", 15, 600)
-    text(830, 836, "Answer, Workbench, Physics views", 15, 600); text(830, 858, "light and dark themes", 15, 600)
+    text(830, 836, "Answer, Workbench, Physics views", 15, 600); text(830, 858, "provenance for every claim", 15, 600)
     arrow(1360, 732, 1360, 768, INK); arrow(980, 732, 980, 768, INK)
 
     box(1180, 770, 380, 150, "#fff", MUTE, sw=1.5)
