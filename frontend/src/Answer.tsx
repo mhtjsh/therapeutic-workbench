@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 import { api } from './api'
+import { Molecule } from './Molecule'
 import { ClaimRow, Lexicon, Mention, Meter, RefChip, Rich, TypeLegend } from './entities'
 
 const INTENT_LABEL: Record<string, string> = {
@@ -9,10 +10,34 @@ const INTENT_LABEL: Record<string, string> = {
   gene_drugs: 'Gene drugs', gene_pathways: 'Gene pathways', pathway_genes: 'Pathway genes', gene_interactors: 'Interactors', shared_targets: 'Shared targets',
   repurpose_for_disease: 'Repurposing hypotheses', repurpose_for_drug: 'Repurposing hypotheses', connection: 'Connection', entity_info: 'Entity',
   shared_genes: 'Shared genes', shared_drugs: 'Shared drugs', multi_target_drugs: 'Multi-target drugs', pair_check: 'Pair check', target_class_drugs: 'Target class',
+  drug_composition: 'Composition',
   drug_for_disease: 'Drug–disease check', drug_causes_condition: 'Adverse effect check',
 }
 const EXAMPLES = ['semaglutide is used for which diseases other than obesity and sugar?', 'best drug for IBD from cardiac pathology', 'which genes are linked to fits?',
-  'is aspirin contraindicated in asthma?', 'drugs that could be repurposed for alzheimers excluding donepezil']
+  'which compound does montelukast contain as the lead molecule?', 'is aspirin contraindicated in asthma?', 'drugs that could be repurposed for alzheimers excluding donepezil']
+
+
+function Composition({ comp }: { comp: any }) {
+  const [hl, setHl] = useState<Record<number, string>>({})
+  if (!comp?.parents?.length) return null
+  return <section className="comp" aria-label="composition">
+    {comp.parents.map((p: any, i: number) => {
+      const lead = [...p.forms].sort((a: any, b: any) => a.name.length - b.name.length)[0]?.name || ''
+      return <div className="comp-card" key={i}>
+        <Molecule drug={lead} smarts={hl[i]} w={320} h={240} label={<span>Lead molecule · {lead.toLowerCase()}</span>} />
+        <div className="comp-body">
+          <div className="comp-k">Parent molecule</div>
+          <div className="comp-v">{p.parent_formula} · MW {p.parent_mw} · {p.rings} rings · {p.stereocentres} stereocentre{p.stereocentres === 1 ? '' : 's'}</div>
+          <div className="comp-k">Forms in the graph</div>
+          <ul className="comp-forms">{p.forms.map((f: any) => <li key={f.id}><b>{f.name.toLowerCase()}</b> <span>{f.id}</span>{f.counter_ions?.length ? <em> salt · counter-ion {f.counter_ions.join(', ')}</em> : f.counter_ions === null ? <em> same skeleton</em> : <em> parent</em>}</li>)}</ul>
+          <div className="comp-k">Defining groups <span className="comp-hint">click to highlight on the structure</span></div>
+          <div className="comp-chips">{p.groups.map((g: any) => <button key={g.group} className={'chip' + (hl[i] === g.smarts ? ' on' : '')} title={'SMARTS ' + g.smarts} onClick={() => setHl({ ...hl, [i]: hl[i] === g.smarts ? '' : g.smarts })}>{g.group}{g.count > 1 ? ` ×${g.count}` : ''}</button>)}</div>
+          <p className="mol-note">Computed by RDKit from the graph's own structures. The counter-ion is formulation, not the active part. Excipients are not in the graph.</p>
+        </div>
+      </div>
+    })}
+  </section>
+}
 
 export default function Answer({ res, summarizing, lex, onExample, composer }: {
   res: any; summarizing: boolean; lex: Lexicon; onExample: (q: string) => void; composer: ReactNode }) {
@@ -76,6 +101,7 @@ export default function Answer({ res, summarizing, lex, onExample, composer }: {
       </div>}
       <TypeLegend types={lex.types} />
     </header>
+    {res.intent === 'drug_composition' && <Composition comp={res.extra?.composition} />}
 
     <section>
       <h2 className="s-h">Where this came from <small>{claims.length} record{claims.length === 1 ? '' : 's'}. Click any name to see it in the graph.</small></h2>

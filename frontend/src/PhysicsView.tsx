@@ -228,6 +228,29 @@ function Suggest({ items, onPick }: { items: { label: string; v: string }[]; onP
   return <div className="phx-sug"><span>try</span>{items.map((i) => <button key={i.label} className="ghost" onClick={() => onPick(i.v)}>{i.label}</button>)}</div>
 }
 
+function StructureBlock({ gene }: { gene: string }) {
+  const st = useFetch(gene ? `afdb:${gene}` : null, () => api.structure(gene))
+  const d = st.d
+  if (st.s === 'load') return <p className="muted"><span className="writing">Asking AlphaFold DB<i>.</i><i>.</i><i>.</i></span></p>
+  if (!d || st.s === 'err') return null
+  if (d.ok === false || d.error) return <p className="phx-note"><span className="pill na">no AlphaFold model</span> {d.reason || d.error}</p>
+  const f = d.fractions || {}
+  const seg = [['very high', f.very_high, '#2F6FA8'], ['confident', f.confident, '#7FB8D6'], ['low', f.low, '#F2B134'], ['very low', f.very_low, '#F08646']] as const
+  return <div className="phx-box afdb">
+    <div className="phx-dh"><h3>Predicted structure <span className="muted" style={{ fontWeight: 400 }}>AlphaFold DB</span></h3>
+      <a className="refchip" href={`https://alphafold.ebi.ac.uk/entry/${d.accession}`} target="_blank" rel="noreferrer">{d.entry}</a></div>
+    <div className="kpi-row"><div className="kpi"><span className="kpi-k">Mean pLDDT</span><b className="kpi-v">{Number(d.mean_plddt).toFixed(1)}</b><span className="kpi-s">0–100, model confidence</span></div></div>
+    <div className="afdb-bar" role="img" aria-label="share of residues by confidence band">{seg.map(([n, v, c]) => <i key={n} style={{ width: `${(Number(v) || 0) * 100}%`, background: c }} title={`${n}: ${((Number(v) || 0) * 100).toFixed(0)}%`} />)}</div>
+    <div className="afdb-leg">{seg.map(([n, v, c]) => <span key={n}><i style={{ background: c }} />{n} {((Number(v) || 0) * 100).toFixed(0)}%</span>)}</div>
+    {d.contact_residue_confidence?.length ? <>
+      <h4 className="phx-h3" style={{ marginTop: 14 }}>Confidence at curated contact residues <span className="muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>per ligand</span></h4>
+      <div className="phx-tw"><table className="phx-t sm"><thead><tr><th>Ligand</th><th>Residues</th><th>Mean pLDDT</th><th>Band</th><th>Evidence</th></tr></thead>
+        <tbody>{d.contact_residue_confidence.map((r: any) => <tr key={r.ligand}><td>{r.ligand}</td><td>{r.n_residues}</td><td>{r.mean_plddt}</td><td>{r.band}</td><td>{r.evidence}</td></tr>)}</tbody></table></div>
+    </> : <p className="muted" style={{ fontSize: 12 }}>No residue-level ligand contacts are curated for this protein: unannotated, not unbindable.</p>}
+    <p className="phx-note" style={{ marginBottom: 0 }}>{d.limits}</p>
+  </div>
+}
+
 function ProteinPanel({ genes }: { genes: string[] }) {
   const [gene, setGene] = useState('')
   const [q, setQ] = useState('')
@@ -259,6 +282,7 @@ function ProteinPanel({ genes }: { genes: string[] }) {
     </dl>
       {d.source && <p className="phx-note" style={{ marginBottom: 0 }}>Source: {d.source}.</p>}
     </div>}
+    {d?.ok && <StructureBlock gene={q} />}
   </>
 }
 

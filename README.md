@@ -355,35 +355,25 @@ question
 | Physical plausibility screen | Yes, 9 tools; BBB balanced accuracy 0.727 (B3DB, 7,805) | Weaker than published ML (0.85-0.91 AUROC); hERG 0.628; descriptors near chance; no docking or binding free energy |
 | Biologics and drugs without a structure | Ranked by graph evidence | Marked not assessable by the physics tools; SMILES covers 67.8% of drugs |
 
-## Direction (up / down-regulation): a negative result, and what it taught
+## Direction (up / down-regulation): tested twice, no ranking gain
 
-Every channel above is unsigned: "drug and disease touch the same genes". We built the signed layer
-(`src/repurpose/signatures.py`): LINCS L1000 consensus drug signatures, CREEDS drug and disease signatures
-(GEO), Hetionet's signed expression edges, plus the curated action sign of each drug-target edge (inhibitor /
-agonist). From these, two channels: `sig_reverse` (a drug that moves genes the opposite way to the disease)
-and `target_direction` (inhibits what is up, activates what is down). Coverage is thin: 2,226 of 14,920 drugs
-carry a signature, 4,415 a signed action, and 243 diseases a measured signature; the rest borrow from their
-five most similar signature-bearing diseases, shrunk by similarity (`support`).
+Two attempts, both measured against controls (`scripts/49_eval_signatures.py`, `scripts/50_eval_reasoning.py`).
 
-Test (`scripts/49_eval_signatures.py`, 183 signature-bearing diseases, ontology family removed, scored over
-the 2,226 drugs the instrument can see; base rate AP 0.0184):
+1. **Signature reversal** (LINCS, CREEDS, Hetionet signed expression; `src/repurpose/signatures.py`). On 183
+   diseases with a measured signature, a drug that *mimics* the disease scored the same as one that *reverses* it
+   (mean AP 0.0413 vs 0.0422, base rate 0.0184), and unsigned overlap beat both (0.0516). The cause is the data,
+   not its size: where we can compare two independent measurements of the same thing they barely agree.
+   The same drug in LINCS and in CREEDS: sign concordance 0.11 (69 drugs, 57% of drugs above zero). The same
+   disease in two GEO studies: 0.14 (496 pairs). A product of two such noisy signs cannot rank drugs.
+2. **Signed causal reasoning** (`src/repurpose/reasoning.py`, `GET /api/reason`): drug action sign x 55,877
+   signed OmniPath regulatory edges x the disease's direction, summed over paths of up to three steps, with a
+   conflict score. As a ranker it does not beat the unsigned graph (lift over base rate 16.9x signed, 20.4x
+   unsigned, 24.4x for `gene_direct`); shuffling the regulatory signs changes nothing; inverting the *drug's*
+   action sign does hurt (17x to 7.7x), so a drug's own direction carries a little information.
 
-| scoring of the same disease signature | median AUROC | mean AP | lift |
-|---|---|---|---|
-| unsigned overlap (what the graph already does) | 0.585 | 0.0516 | 2.8x |
-| drug DOWN hits disease UP (reversal) | 0.555 | 0.0422 | 2.3x |
-| drug UP hits disease UP (**mimic**, the wrong direction) | 0.560 | 0.0413 | 2.2x |
-| cosine reversal (as built) | 0.498 | 0.0234 | 1.3x |
-| curated target action x disease direction | 0.502 | 0.0274 | 1.5x |
-
-**Direction carries no signal here.** A drug that mimics the disease scores the same as one that reverses it,
-and the unsigned overlap beats every signed variant. The overlap is real (2-3x over base rate) but the graph
-channels already capture it. So the channels are shipped **opt-in** (`ChannelBank(signatures=True)`, listed in
-`channels.DIRECTION`, not in `CHANNELS`) and no combiner was refit with them: a default refit would only add
-noise. Likely reasons, untested: consensus signatures come mostly from cancer cell lines, the disease
-signatures from heterogeneous GEO contrasts, and the drug-disease pair is judged at the gene-set level
-where direction at the single-gene level is noisy. A future attempt should use full ranked signatures (not
-the Enrichr top-gene sets) and tissue-matched cell lines.
+Both are therefore **not** in the combiner (`ChannelBank(signatures=True)` is opt-in). `/api/reason` is kept as an
+experimental, readable chain for one pair and is not validated: it calls metformin for type 2 diabetes
+"opposes", which is a reason to read it as a mechanism sketch, not a verdict.
 
 ## Questions about what a drug is made of
 
@@ -393,7 +383,8 @@ MONTELUKAST (CHEMBL787) and MONTELUKAST SODIUM (CHEMBL1200681) as separate nodes
 from their structures with RDKit: desalt, neutralise, group by InChIKey skeleton. Montelukast sodium returns
 "parent montelukast, C35H36ClNO3S, MW 586.2, supplied as the Na+ salt", with defining groups (quinoline,
 thioether, cyclopropane, carboxylic acid ...), each backed by its SMARTS, plus the graph's targets
-(CYSLTR1 antagonist). Phrasings covered: lead / parent / active molecule, active ingredient, "made of",
+(CYSLTR1 antagonist). The Answer page renders it as a card: the parent structure, a table of forms (parent, salt, counter-ion) and
+clickable defining groups that highlight the matching atoms on the drawing. Phrasings covered: lead / parent / active molecule, active ingredient, "made of",
 "contains", formula, SMILES, salt form, scaffold, composition (11 new cases in `eval/hard_nl.jsonl`;
 intent routing 53/54, the one miss predates this). Excipients are not in the graph and are never invented.
 
@@ -401,7 +392,8 @@ intent routing 53/54, the one miss predates this). Excipients are not in the gra
 
 `GET /api/structure?gene=` (`src/repurpose/afdb.py`) fetches the EMBL-EBI AlphaFold DB model for a target
 and reports the model's pLDDT at exactly the **curated** contact residues of each ligand. ACHE: mean pLDDT
-92.9, and 98.4-98.9 at the residues curated for huprine W, galanthamine and huperzine A. This says the
+92.9, and 98.4-98.9 at the residues curated for huprine W, galanthamine and huperzine A. It is shown in the Physics
+view under the protein lookup (confidence bar, per-ligand table). This says the
 backbone is confidently placed where a curator says ligands contact it. It is not docking and not a pose.
 Boltz-2/BoltzGen and Proteina-Complexa are not wired in (see the handoff note: they need GPU weights and a
 validated receptor + sampling protocol before any binding claim is allowed).

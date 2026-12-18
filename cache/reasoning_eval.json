@@ -1,0 +1,97 @@
+{
+ "info": {
+  "signed_edges": 55877,
+  "mixed_sign_dropped": 1637,
+  "unmapped": 52054,
+  "stimulating": 42911,
+  "inhibiting": 12966,
+  "genes_with_outgoing": 5771
+ },
+ "pool_drugs": 4415,
+ "measured": {
+  "signed": {
+   "n": 180,
+   "median_auroc": 0.5129,
+   "mean_ap": 0.0204,
+   "base_rate": 0.0134,
+   "lift": 1.52
+  },
+  "signed_direct_only(0 hops)": {
+   "n": 180,
+   "median_auroc": 0.5027,
+   "mean_ap": 0.0188,
+   "base_rate": 0.0134,
+   "lift": 1.4
+  },
+  "unsigned(abs everything)": {
+   "n": 180,
+   "median_auroc": 0.5187,
+   "mean_ap": 0.0213,
+   "base_rate": 0.0134,
+   "lift": 1.59
+  },
+  "shuffled_edges": {
+   "n": 180,
+   "median_auroc": 0.519,
+   "mean_ap": 0.0221,
+   "base_rate": 0.0134,
+   "lift": 1.64
+  },
+  "flipped_actions": {
+   "n": 180,
+   "median_auroc": 0.4871,
+   "mean_ap": 0.017,
+   "base_rate": 0.0134,
+   "lift": 1.27
+  },
+  "graph_gene_direct(unsigned)": {
+   "n": 180,
+   "mean_ap": 0.1072,
+   "base_rate": 0.0134,
+   "lift": 7.97
+  }
+ },
+ "assumed": {
+  "signed": {
+   "n": 229,
+   "median_auroc": 0.5209,
+   "mean_ap": 0.0588,
+   "base_rate": 0.0035,
+   "lift": 16.93
+  },
+  "signed_direct_only(0 hops)": {
+   "n": 229,
+   "median_auroc": 0.5,
+   "mean_ap": 0.0592,
+   "base_rate": 0.0035,
+   "lift": 17.03
+  },
+  "unsigned(abs everything)": {
+   "n": 229,
+   "median_auroc": 0.6662,
+   "mean_ap": 0.0708,
+   "base_rate": 0.0035,
+   "lift": 20.37
+  },
+  "shuffled_edges": {
+   "n": 229,
+   "median_auroc": 0.5392,
+   "mean_ap": 0.0605,
+   "base_rate": 0.0035,
+   "lift": 17.42
+  },
+  "flipped_actions": {
+   "n": 229,
+   "median_auroc": 0.4791,
+   "mean_ap": 0.0268,
+   "base_rate": 0.0035,
+   "lift": 7.71
+  },
+  "graph_gene_direct(unsigned)": {
+   "n": 229,
+   "mean_ap": 0.0848,
+   "base_rate": 0.0035,
+   "lift": 24.4
+  }
+ }
+}

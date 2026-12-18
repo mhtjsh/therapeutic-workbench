@@ -293,6 +293,27 @@ def binding_sites(gene: str):
     return out
 
 
+_REASONER = {}
+
+
+@app.get("/api/reason")
+def reason(drug: str, disease: str, mode: str = "auto"):
+    """Signed causal reasoning for one drug-disease pair (repurpose/reasoning.py): the chain of up/down effects
+    from the drug's target to the genes the disease moves, each step signed and sourced, with a verdict and an
+    explicit conflict / assumption / limits block. mode: auto | measured | assumed."""
+    import sys as _s; _s.path.insert(0, str(config.ROOT / "src"))
+    from repurpose.reasoning import Reasoner
+    E = engine(); r = rag()
+    if E is None: raise HTTPException(503, "composite model not fitted")
+    de = r.linker.link(drug, ["Drug"]); di = r.linker.link(disease, ["Disease"])
+    if not de.ok or not di.ok: return {"error": "could not link", "drug_ok": de.ok, "disease_ok": di.ok}
+    if "R" not in _REASONER: _REASONER["R"] = Reasoner(E.M)
+    R = _REASONER["R"]; dc, xc = int(E.concept(de.ids)), int(E.concept(di.ids))
+    out = R.explain(dc, xc, mode=mode)
+    out.update({"drug": E.name(dc), "disease": E.name(xc)})
+    return out
+
+
 @app.get("/api/structure")
 def structure(gene: str):
     """AlphaFold DB model of a target + the model's confidence at the curated contact residues (see repurpose/afdb.py)."""

@@ -48,6 +48,7 @@ export const api = {
   uncertainty: (disease: string) => call('/api/uncertainty' + q({ disease })),
   similar: (drug: string, k = 15) => call('/api/similar' + q({ drug, k })),
   protein: (gene: string) => call('/api/protein' + q({ gene })),
+  structure: (gene: string) => call('/api/structure' + q({ gene })),
   align: (a: string, b: string) => call('/api/align' + q({ a, b })),
   /** 2D depiction as a transparent-background SVG string; `smarts` highlights a substructure. `ok:false` carries a `reason`. */
   depict: (drug: string, o: { smarts?: string; w?: number; h?: number; legend?: string } = {}) => call('/api/depict' + q({ drug, ...o })),
