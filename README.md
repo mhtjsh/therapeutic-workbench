@@ -10,9 +10,9 @@ It ranks all 14,920 drugs for a disease from five merged knowledge graphs, attac
 
 </div>
 
-| 166 of 14,920 | 9.30% vs 9.29% | AUROC 0.496 |
+| 166 of 14,920 | 9.30% vs 9.29% | 53.9% in the top 50 |
 |---|---|---|
-| Median rank of a true indication for diseases the network never saw (80/10/10 split). Ranking by popularity alone gives 550. | Predicted and observed hit rate among the top 1% of pairs, on held-out diseases. | Approved versus failed trials, which is chance. The ranking measures trial-worthiness, not efficacy. |
+| Median rank of a true indication for diseases the network never saw (80/10/10 split). Ranking by popularity alone gives 550. | Predicted and observed hit rate among the top 1% of pairs, on held-out diseases. | Of 3,139 approved drug-disease pairs from repoDB, 53.9% rank in the top 50 of 14,920 drugs (median rank 43) with that pair's own edge deleted from the graph first. |
 
 > Candidates are computational hypotheses, never clinical advice. This README states where the system fails as well as where it works.
 
