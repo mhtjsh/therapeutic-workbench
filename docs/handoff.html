@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Therapeutic Workbench — Scientist Handoff</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm 14mm 14mm; }
+  :root{
+    --ink:#1D272A; --mute:#5c6b70; --line:#d9d4c8; --paper:#FBFAF6;
+    --red:#C7466B; --orange:#E4572E; --blue:#2F6FA8; --teal:#2EA38F;
+    --gold:#F2B134; --green:#5FA35A; --purple:#7B5EA7; --amber:#F08646;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--paper); color:var(--ink); }
+  body{ font:10.5pt/1.5 "Liberation Serif","Nimbus Roman",serif; }
+  h1,h2,h3,h4,.sans{ font-family:"Liberation Sans","Nimbus Sans",sans-serif; }
+  h1{ font-size:27pt; line-height:1.1; margin:0 0 4pt; letter-spacing:-.01em; }
+  h2{ font-size:14pt; margin:0 0 9pt; padding-bottom:4pt; border-bottom:1.6pt solid var(--ink); letter-spacing:-.005em; }
+  h3{ font-size:11pt; margin:13pt 0 4pt; color:var(--blue); }
+  p{ margin:0 0 7pt; } ul{ margin:0 0 7pt; padding-left:15pt; } li{ margin-bottom:2.5pt; }
+  .page{ page-break-after:always; }
+  .page:last-child{ page-break-after:auto; }
+  .kicker{ font:bold 8.5pt/1 "Liberation Sans",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--orange); margin-bottom:9pt; }
+  .lede{ font-size:12pt; line-height:1.45; color:#2c3a3e; }
+  .muted{ color:var(--mute); }
+  .small{ font-size:9pt; line-height:1.42; }
+  .tiny{ font-size:8pt; line-height:1.4; color:var(--mute); }
+  table{ width:100%; border-collapse:collapse; font-size:8.6pt; line-height:1.34; margin:4pt 0 8pt; }
+  th{ font-family:"Liberation Sans",sans-serif; font-size:7.6pt; letter-spacing:.06em; text-transform:uppercase;
+      text-align:left; color:var(--mute); border-bottom:1pt solid var(--ink); padding:3pt 5pt 3pt 0; vertical-align:bottom; }
+  td{ padding:3.2pt 5pt 3.2pt 0; border-bottom:.5pt solid var(--line); vertical-align:top; }
+  td.n,th.n{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.hi td{ background:#f1ece0; font-weight:bold; }
+  code,.mono{ font-family:"Liberation Mono",monospace; font-size:8.3pt; background:#efeade; padding:.5pt 2.5pt; border-radius:2pt; }
+  .box{ border:1pt solid var(--line); border-left:3pt solid var(--blue); padding:7pt 9pt; margin:8pt 0; background:#f6f2e8; }
+  .box.warn{ border-left-color:var(--red); }
+  .box.good{ border-left-color:var(--teal); }
+  .box h4{ margin:0 0 4pt; font-size:9.5pt; letter-spacing:.02em; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:9pt; }
+  .stat{ border-top:2pt solid var(--ink); padding-top:4pt; }
+  .stat > b{ display:block; font:bold 17pt/1.05 "Liberation Sans",sans-serif; font-variant-numeric:tabular-nums; }
+  .stat span{ font-size:7.8pt; color:var(--mute); display:block; margin-top:2pt; line-height:1.35; }
+  .foot{ position:fixed; bottom:4mm; left:0; right:0; font-size:7.3pt; color:var(--mute);
+         font-family:"Liberation Sans",sans-serif; display:flex; justify-content:space-between; }
+  .tag{ display:inline-block; font:bold 7pt/1 "Liberation Sans",sans-serif; letter-spacing:.05em;
+        text-transform:uppercase; padding:2.2pt 4pt; border-radius:2.5pt; color:#fff; vertical-align:1pt; }
+  .t-meas{ background:var(--teal); } .t-comp{ background:var(--blue); } .t-none{ background:#97a3a7; }
+  .t-no{ background:var(--red); }
+  .rule{ border:0; border-top:.5pt solid var(--line); margin:9pt 0; }
+  table.tight{ font-size:8.05pt; line-height:1.3; }
+  table.tight td{ padding:2.5pt 5pt 2.5pt 0; }
+  .keep{ break-inside:avoid; page-break-inside:avoid; }
+  .cap{ font-size:7.8pt; color:var(--mute); margin-top:3pt; font-family:"Liberation Sans",sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ─────────────────────────────── 1. COVER ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">Scientist handoff · v1 · 8 December 2026</div>
+  <h1>Therapeutic Workbench</h1>
+  <p class="lede" style="margin-top:6pt">A disease goes in. A <b>calibrated, confounder-screened ranking of all
+  14,920 drugs</b> comes out — with the evidence named in every layer of the graph, a probability that means
+  what it says, and a separate physical-chemistry verdict on whether the molecule could do the job at all.</p>
+
+  <p class="small muted">Everything it produces is a <b>computational hypothesis from a knowledge graph</b>,
+  never clinical advice. Open at <span class="mono">gnome-quad-average-appeared.trycloudflare.com</span>
+  (no login).</p>
+
+  <hr class="rule">
+  <h3 style="margin-top:0">What question it actually answers</h3>
+  <p>Given a disease, which of the ~15,000 drugs humanity has already made are worth testing against it, and
+  how much should you trust each answer? It is a <b>hypothesis generator with an honest error bar</b> — not an
+  oracle, and (see p. 8) <b>not yet a predictor of efficacy</b>.</p>
+
+  <div class="grid3" style="margin-top:14pt">
+    <div class="stat"><b>0.2762</b><span>Mean average precision, ranking all 14,920 drugs for 200 held-out
+      diseases. The published protocol-matched comparison (multiscale interactome, <i>Nat Commun</i> 2021)
+      reports 0.091 over a 9× smaller pool.</span></div>
+    <div class="stat"><b>1 in 369</b><span>Base rate of a true indication in that pool. This is why
+      <b>AUROC is nearly useless here</b> — popularity alone scores 0.94 — and why we report AP.</span></div>
+    <div class="stat"><b>0.0008</b><span>Expected calibration error after isotonic regression (from 0.618
+      raw). When it says 8%, roughly 8 in 100 are real.</span></div>
+  </div>
+
+  <div class="grid3" style="margin-top:12pt">
+    <div class="stat"><b>53.9%</b><span>Of 3,139 drug-disease pairs an <i>independent</i> group curated as
+      approved, the fraction we rank in the top 50 of 14,920 — each with its own edge deleted first. 96.8%
+      land in the top 1,000.</span></div>
+    <div class="stat"><b>94.7%</b><span>Of repoDB's independently curated approved drug–disease pairs that
+      our graph already asserts. The first external check this system has passed.</span></div>
+    <div class="stat"><b>0.496</b><span>…and the one it fails. Given two drugs the graph endorses equally,
+      one approved and one terminated in trial, the ranker cannot tell them apart. Chance is 0.500.</span></div>
+  </div>
+
+  <div class="box warn" style="margin-top:16pt">
+    <h4>Read this before any number in this document</h4>
+    <p class="small" style="margin:0">A "true indication" means <b>recorded in the OptimusKG knowledge
+    graph</b>. Most of those records are <b>clinical-trial derived, not approvals</b>: of 58,517
+    drug→disease indication edges, only 7,873 (13%) reached phase 4. So the ranking answers
+    <i>"is this worth trialling?"</i> at least as much as <i>"does this work?"</i>. Every headline number
+    should be read that way. Page 8 gives the measured evidence for that statement.</p>
+  </div>
+
+  <h3>How to navigate the three views</h3>
+  <table>
+    <tr><td style="width:70pt"><b>Answer</b></td><td>Ask in plain language. The answer is assembled from
+      retrieved evidence, not generated from memory, so it cannot invent a fact. Hover any term to see which
+      database asserted it; click to follow it into the graph.</td></tr>
+    <tr><td><b>Workbench</b></td><td>The ranking itself. Candidate table, per-candidate evidence across every
+      layer, provenance of each edge, the Cypher that produced it, and the model's own calibration report.</td></tr>
+    <tr><td><b>Physics</b></td><td>The stage <i>after</i> retrieval and ranking. Takes the top k and judges each
+      molecule against absolute physical-chemistry criteria, with no graph evidence in any number.</td></tr>
+  </table>
+</section>
+
+
+<!-- ─────────────────────────────── 2. DIAGRAM ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">Architecture</div>
+  <h2>How a question becomes a scored hypothesis</h2>
+
+<svg viewBox="0 0 740 930" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Sans, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1D272A"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#97a3a7"/></marker>
+  </defs>
+
+  <!-- LANE A : retrieval -->
+  <rect x="0" y="0" width="740" height="150" fill="#f3efe4" stroke="#d9d4c8"/>
+  <text x="10" y="17" font-size="9" font-weight="bold" letter-spacing="1.4" fill="#E4572E">A · RETRIEVAL — ANSWERING WHAT IS ALREADY KNOWN</text>
+
+  <g font-size="9.5">
+    <rect x="12" y="30" width="96" height="40" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="60" y="47" text-anchor="middle" font-weight="bold">Question</text>
+    <text x="60" y="60" text-anchor="middle" font-size="7.5" fill="#5c6b70">plain language</text>
+
+    <rect x="126" y="30" width="110" height="40" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="181" y="44" text-anchor="middle" font-weight="bold">Deterministic NLU</text>
+    <text x="181" y="55" text-anchor="middle" font-size="7.3" fill="#5c6b70">lay terms, exclusions,</text>
+    <text x="181" y="64" text-anchor="middle" font-size="7.3" fill="#5c6b70">filters · 26 intents</text>
+
+    <rect x="254" y="30" width="104" height="40" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="306" y="44" text-anchor="middle" font-weight="bold">Entity linking</text>
+    <text x="306" y="55" text-anchor="middle" font-size="7.3" fill="#5c6b70">exact → alias → fuzzy</text>
+    <text x="306" y="64" text-anchor="middle" font-size="7.3" fill="#5c6b70">+ embedding rerank</text>
+
+    <rect x="376" y="30" width="112" height="40" rx="4" fill="#fff" stroke="#2F6FA8" stroke-width="1.6"/>
+    <text x="432" y="44" text-anchor="middle" font-weight="bold" fill="#2F6FA8">26 typed queries</text>
+    <text x="432" y="55" text-anchor="middle" font-size="7.3" fill="#5c6b70">read-only, ids only,</text>
+    <text x="432" y="64" text-anchor="middle" font-size="7.3" fill="#5c6b70">validated before it runs</text>
+
+    <rect x="506" y="30" width="100" height="40" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="556" y="47" text-anchor="middle" font-weight="bold">Evidence rows</text>
+    <text x="556" y="60" text-anchor="middle" font-size="7.3" fill="#5c6b70">with provenance</text>
+
+    <rect x="624" y="30" width="104" height="40" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="676" y="44" text-anchor="middle" font-weight="bold">Answer</text>
+    <text x="676" y="55" text-anchor="middle" font-size="7.3" fill="#5c6b70">deterministic text;</text>
+    <text x="676" y="64" text-anchor="middle" font-size="7.3" fill="#5c6b70">LLM only paraphrases</text>
+
+    <path d="M108 50 H124" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M236 50 H252" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M358 50 H374" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M488 50 H504" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M606 50 H622" stroke="#1D272A" marker-end="url(#a)"/>
+  </g>
+  <text x="12" y="92" font-size="7.6" fill="#5c6b70">The language model never writes a database query and never supplies a fact. It extracts entity spans from a</text>
+  <text x="12" y="103" font-size="7.6" fill="#5c6b70">cleaned question, and it paraphrases evidence that has already been retrieved. A guard rejects any sentence</text>
+  <text x="12" y="114" font-size="7.6" fill="#5c6b70">that names an entity absent from the evidence, and falls back to the deterministic summary.</text>
+  <text x="12" y="133" font-size="8.4" font-weight="bold" fill="#C7466B">Retrieval is not where the novelty is. Everything below this line is.</text>
+
+  <!-- LANE B : ranking -->
+  <rect x="0" y="160" width="740" height="330" fill="#eef1f4" stroke="#d9d4c8"/>
+  <text x="10" y="177" font-size="9" font-weight="bold" letter-spacing="1.4" fill="#2F6FA8">B · RANKING — SCORING EVERY DRUG AGAINST ONE DISEASE</text>
+
+  <!-- sources -->
+  <g font-size="7.6">
+    <rect x="12" y="190" width="150" height="120" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="20" y="204" font-size="8.6" font-weight="bold">Knowledge graphs</text>
+    <text x="20" y="218">OptimusKG — 14,920 drugs,</text>
+    <text x="20" y="228">36,441 diseases, 59,766 genes</text>
+    <text x="20" y="241">STRING v12 — weighted PPI</text>
+    <text x="20" y="251">(1.85M edges we would lack)</text>
+    <text x="20" y="264">Hetionet — BindingDB binding,</text>
+    <text x="20" y="274">independently curated</text>
+    <text x="20" y="287">UniProt — 19,409 sequences,</text>
+    <text x="20" y="297">Pfam / InterPro families</text>
+
+    <rect x="12" y="320" width="150" height="56" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="20" y="334" font-size="8.6" font-weight="bold">Chemistry</text>
+    <text x="20" y="347">10,112 structures (67.8%)</text>
+    <text x="20" y="358">4 fingerprints, salt-stripped</text>
+    <text x="20" y="369">and charge-neutralised</text>
+  </g>
+
+  <g font-size="9">
+    <rect x="186" y="190" width="150" height="186" rx="4" fill="#fff" stroke="#2F6FA8" stroke-width="1.6"/>
+    <text x="261" y="206" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#2F6FA8">18 evidence channels</text>
+    <text x="196" y="221" font-size="7.5" fill="#5c6b70">each asks one biological question</text>
+    <g font-size="7.6">
+      <text x="196" y="236">target · interactome proximity</text>
+      <text x="196" y="248">pathway · GO process/function/</text>
+      <text x="196" y="258">component · tissue expression</text>
+      <text x="196" y="271">symptoms treated · symptoms</text>
+      <text x="196" y="281">CAUSED (counter-evidence)</text>
+      <text x="196" y="294">transfer from similar diseases</text>
+      <text x="196" y="304">transfer from similar drugs</text>
+      <text x="196" y="317">environmental exposures</text>
+      <text x="196" y="329">graph neural network</text>
+      <text x="196" y="342">cross-graph agreement</text>
+      <text x="196" y="355">molecular similarity · protein</text>
+      <text x="196" y="365">domain family</text>
+    </g>
+
+    <rect x="360" y="190" width="146" height="90" rx="4" fill="#fff" stroke="#C7466B" stroke-width="1.6"/>
+    <text x="433" y="206" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#C7466B">Confounder screen</text>
+    <g font-size="7.6">
+      <text x="368" y="221">8 explicit tests for the ways</text>
+      <text x="368" y="231">a knowledge graph misleads:</text>
+      <text x="368" y="244">popularity · ontology leak ·</text>
+      <text x="368" y="254">one comorbid disease carrying</text>
+      <text x="368" y="264">it all · hub gene · one channel ·</text>
+      <text x="368" y="274">one source · ADR · contra.</text>
+    </g>
+
+    <rect x="360" y="292" width="146" height="84" rx="4" fill="#fff" stroke="#2EA38F" stroke-width="1.6"/>
+    <text x="433" y="308" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#2EA38F">Calibration</text>
+    <g font-size="7.6">
+      <text x="368" y="323">isotonic regression →</text>
+      <text x="368" y="333">a probability that means</text>
+      <text x="368" y="343">what it says (ECE 0.0008)</text>
+      <text x="368" y="356">label-conditional conformal →</text>
+      <text x="368" y="366">a coverage guarantee</text>
+    </g>
+
+    <rect x="530" y="190" width="196" height="90" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="628" y="206" text-anchor="middle" font-size="9.6" font-weight="bold">Decision</text>
+    <g font-size="7.6">
+      <text x="538" y="221">An explicit research utility:</text>
+      <text x="538" y="233">one confirmed repurposing is</text>
+      <text x="538" y="243">worth 200 wasted follow-ups.</text>
+      <text x="538" y="258" font-weight="bold">PRIORITISE / WATCHLIST / DISCARD</text>
+      <text x="538" y="271">+0.306 utility per pair</text>
+    </g>
+
+    <rect x="530" y="292" width="196" height="84" rx="4" fill="#fff" stroke="#7B5EA7" stroke-width="1.6"/>
+    <text x="628" y="308" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#7B5EA7">Uncertainty</text>
+    <g font-size="7.6">
+      <text x="538" y="323">If the whole ranking is flat, the</text>
+      <text x="538" y="333">model is not discriminating —</text>
+      <text x="538" y="343">so every single probability on</text>
+      <text x="538" y="353">it is discounted. Measured:</text>
+      <text x="538" y="365">confidence 0.298 → 0.156.</text>
+    </g>
+
+    <path d="M162 250 H184" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M162 348 C174 348 174 300 184 300" stroke="#1D272A" fill="none" marker-end="url(#a)"/>
+    <path d="M336 235 H358" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M433 280 V290" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M506 235 H528" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M506 334 H528" stroke="#1D272A" marker-end="url(#a)"/>
+  </g>
+
+  <text x="12" y="392" font-size="7.6" fill="#5c6b70">Fused by an ensemble (gradient-boosted trees + logistic, rank-averaged). The trees find interactions the linear model cannot;</text>
+  <text x="12" y="402" font-size="7.6" fill="#5c6b70">the linear model stops the trees simply memorising which drugs are famous.</text>
+  <text x="12" y="415" font-size="7.8" font-weight="bold" fill="#C7466B">Every one of the 18 channels is z-scored against a DEGREE-MATCHED NULL before it is used — which is this:</text>
+
+  <!-- the trap -->
+  <rect x="12" y="422" width="714" height="58" rx="4" fill="#fdf4e0" stroke="#F2B134" stroke-width="1.4"/>
+  <text x="22" y="438" font-size="8.8" font-weight="bold" fill="#b07d10">THE TRAP THIS WHOLE LANE IS BUILT AGAINST</text>
+  <text x="22" y="452" font-size="7.8" fill="#4a4335">A drug with many existing indications looks good for everything. That "degree prior" alone reaches AUROC 0.94 here — and in the</text>
+  <text x="22" y="463" font-size="7.8" fill="#4a4335">2017 Rephetio study it collapsed from 0.979 in-sample to 0.541 on external validation. So it is handed to the model as its own</text>
+  <text x="22" y="474" font-size="7.8" fill="#4a4335">feature, every channel is z-scored against drugs of comparable popularity, and the headline metric is lift OVER that prior.</text>
+
+  <!-- LANE C : physics -->
+  <rect x="0" y="500" width="740" height="236" fill="#eef4f1" stroke="#d9d4c8"/>
+  <text x="10" y="517" font-size="9" font-weight="bold" letter-spacing="1.4" fill="#2EA38F">C · PHYSICS &amp; VERIFICATION — IS THE MOLECULE EVEN CAPABLE OF THIS?</text>
+  <text x="10" y="530" font-size="7.6" fill="#5c6b70">No graph evidence enters any number below. Seven tools run on every candidate (3.5 ms a molecule); two more are fetched on demand.</text>
+
+  <g font-size="8">
+    <rect x="12" y="540" width="136" height="74" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="80" y="555" text-anchor="middle" font-size="8.8" font-weight="bold">Can it be a drug?</text>
+    <text x="22" y="570" font-size="7.5">druglikeness, descriptors</text>
+    <text x="22" y="581" font-size="7.5">structural alerts (PAINS,</text>
+    <text x="22" y="591" font-size="7.5">Brenk, reactive metabolite)</text>
+    <text x="22" y="605" font-size="7.3" fill="#5c6b70">5/6 · 13/13</text>
+
+    <rect x="160" y="540" width="136" height="74" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="228" y="555" text-anchor="middle" font-size="8.8" font-weight="bold">Can it get there?</text>
+    <text x="170" y="570" font-size="7.5">ionisation → logD(7.4),</text>
+    <text x="170" y="581" font-size="7.5">CNS-MPO, BBB verdict;</text>
+    <text x="170" y="591" font-size="7.5">elimination route (ECCS)</text>
+    <text x="170" y="605" font-size="7.3" fill="#5c6b70">0.712 held out · 22/22</text>
+
+    <rect x="308" y="540" width="136" height="74" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="376" y="555" text-anchor="middle" font-size="8.8" font-weight="bold">Will it harm?</text>
+    <text x="318" y="570" font-size="7.5">hERG / QT pharmacophore,</text>
+    <text x="318" y="581" font-size="7.5">scored against clinical</text>
+    <text x="318" y="591" font-size="7.5">torsades history</text>
+    <text x="318" y="605" font-size="7.3" fill="#5c6b70">27/29</text>
+
+    <rect x="456" y="540" width="136" height="74" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="524" y="555" text-anchor="middle" font-size="8.8" font-weight="bold">Right kind of matter?</text>
+    <text x="466" y="570" font-size="7.5">chemotype similarity to</text>
+    <text x="466" y="581" font-size="7.5">drugs that work here;</text>
+    <text x="466" y="591" font-size="7.5">property envelope</text>
+    <text x="466" y="605" font-size="7.3" fill="#5c6b70">not measured — weight 0.70 / 0.55</text>
+
+    <rect x="604" y="540" width="122" height="74" rx="4" fill="#fff" stroke="#1D272A" stroke-dasharray="3 2"/>
+    <text x="665" y="555" text-anchor="middle" font-size="8.8" font-weight="bold">Is the target real?</text>
+    <text x="612" y="570" font-size="7.5">measured ChEMBL binding;</text>
+    <text x="612" y="581" font-size="7.5">AlphaFold pLDDT + PDB</text>
+    <text x="612" y="594" font-size="7.3" fill="#5c6b70">on demand (network)</text>
+
+    <rect x="12" y="630" width="430" height="60" rx="4" fill="#fff" stroke="#2EA38F" stroke-width="1.6"/>
+    <text x="227" y="646" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#2EA38F">Adjudication — disagreement is surfaced, never averaged away</text>
+    <text x="22" y="661" font-size="7.6">Each tool votes with a weight equal to its MEASURED accuracy. A tool with no measured</text>
+    <text x="22" y="672" font-size="7.6">accuracy is weighted down and says so. Spread across tools is reported, and the dissenting</text>
+    <text x="22" y="683" font-size="7.6">tool is named. A candidate the graph loves and the chemistry rejects is flagged, not buried.</text>
+
+    <rect x="456" y="630" width="270" height="60" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="591" y="646" text-anchor="middle" font-size="9.2" font-weight="bold">Verdict per candidate</text>
+    <text x="466" y="662" font-size="7.6">physically plausible / borderline / implausible —</text>
+    <text x="466" y="673" font-size="7.6">or <tspan font-weight="bold">not assessable</tspan>, with the reason. A biologic has no</text>
+    <text x="466" y="684" font-size="7.6">SMILES; silence there would read as a bad verdict.</text>
+
+    <path d="M80 614 V628" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M228 614 V628" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M376 614 V628" stroke="#1D272A" marker-end="url(#a)"/>
+    <path d="M524 614 C524 622 460 622 460 628" stroke="#1D272A" fill="none" marker-end="url(#a)"/>
+    <path d="M665 614 C665 622 600 622 600 628" stroke="#97a3a7" fill="none" stroke-dasharray="3 2" marker-end="url(#ag)"/>
+    <path d="M442 660 H454" stroke="#1D272A" marker-end="url(#a)"/>
+  </g>
+  <text x="12" y="710" font-size="7.6" fill="#C7466B" font-weight="bold">What is deliberately NOT here: docking scores and binding free energies. Those need a receptor structure, a force field and conformer</text>
+  <text x="12" y="721" font-size="7.6" fill="#C7466B" font-weight="bold">sampling. Inventing the number without them would be worse than saying nothing.</text>
+
+  <!-- LANE D -->
+  <rect x="0" y="746" width="740" height="110" fill="#f6f1f3" stroke="#d9d4c8"/>
+  <text x="10" y="763" font-size="9" font-weight="bold" letter-spacing="1.4" fill="#7B5EA7">D · EXTERNAL CORROBORATION — DELIBERATELY OUTSIDE THE MODEL</text>
+  <g font-size="8">
+    <rect x="12" y="774" width="190" height="66" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="107" y="790" text-anchor="middle" font-size="8.8" font-weight="bold">Live literature</text>
+    <text x="22" y="805" font-size="7.6">PubMed E-utilities · ClinicalTrials.gov v2</text>
+    <text x="22" y="816" font-size="7.6">(free, no key). Europe PMC as fallback.</text>
+    <text x="22" y="830" font-size="7.6">Scored AFTER ranking, never as a feature.</text>
+
+    <rect x="216" y="774" width="214" height="66" rx="4" fill="#fff" stroke="#1D272A"/>
+    <text x="323" y="790" text-anchor="middle" font-size="8.8" font-weight="bold">Five-tier precedence</text>
+    <text x="226" y="806" font-size="7.6" font-weight="bold">CURATED &gt; REGISTRY &gt; LITERATURE &gt;</text>
+    <text x="226" y="817" font-size="7.6" font-weight="bold">DERIVED &gt; MODEL</text>
+    <text x="226" y="831" font-size="7.6">A trial record outranks a model score.</text>
+
+    <rect x="444" y="774" width="282" height="66" rx="4" fill="#fff" stroke="#C7466B" stroke-width="1.4"/>
+    <text x="585" y="790" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#C7466B">Why literature is NOT a feature</text>
+    <text x="454" y="806" font-size="7.6">A drug–disease pair that is already an indication is</text>
+    <text x="454" y="817" font-size="7.6">already in PubMed. Using co-occurrence as evidence</text>
+    <text x="454" y="828" font-size="7.6">would leak the answer into the question.</text>
+  </g>
+
+  <path d="M370 736 V744" stroke="#1D272A" marker-end="url(#a)"/>
+
+  <!-- external validation -->
+  <rect x="0" y="866" width="740" height="60" fill="#fdf0f3" stroke="#C7466B" stroke-width="1.2"/>
+  <text x="10" y="882" font-size="9" font-weight="bold" letter-spacing="1.4" fill="#C7466B">E · EXTERNAL GOLD STANDARD — repoDB</text>
+  <text x="10" y="896" font-size="7.8" fill="#4a3338">6,677 approved and 4,123 FAILED drug–indication pairs (terminated, withdrawn, suspended). Mapped onto our concepts by identifier only</text>
+  <text x="10" y="907" font-size="7.8" fill="#4a3338">— DrugBank accession for drugs, UMLS concept id for indications, bridged through the MONDO cross-reference table. 3,139 approved and</text>
+  <text x="10" y="918" font-size="7.8" fill="#4a3338">1,039 failed pairs survive. These are negatives somebody paid for, instead of negatives we assumed. Results on page 8.</text>
+</svg>
+</section>
+
+
+<!-- ─────────────────────────────── 3. DATA ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">Inputs</div>
+  <h2>Every dataset, and what it is actually for</h2>
+  <p class="small">Sources are joined <b>only on shared identifiers or controlled vocabulary</b> — never on a
+  free-text name. The standing warning: the first Hetionet merge mapped <b>1 edge out of 2.25 million</b>
+  because one graph keys genes by Entrez and the other by Ensembl.</p>
+
+  <table>
+    <tr><th style="width:92pt">Source</th><th>What it contributes</th><th class="n">Scale</th><th style="width:46pt">Licence</th></tr>
+    <tr class="hi"><td>OptimusKG</td><td>The backbone. Drugs, diseases, genes, phenotypes, pathways, GO terms,
+      anatomy, exposures, and the edges between them. Assembled from DrugBank, DrugCentral, Open Targets,
+      MONDO, Reactome, GO and others.</td>
+      <td class="n">14,920 drugs<br>36,441 diseases<br>59,766 genes</td><td>research</td></tr>
+    <tr><td>— its edges</td><td>drug→disease indication / off-label · contraindication · drug→gene target ·
+      disease→gene association · gene–gene interaction</td>
+      <td class="n">58,517<br>11,379 · 26,871<br>289,783 · 650,087</td><td>—</td></tr>
+    <tr><td>STRING v12.0</td><td><b>Weighted</b> protein–protein interactions. OptimusKG's gene–gene edges are
+      unweighted, so a hub partner and a specific one count the same; STRING fixes that and adds 1.68M edges
+      we would not otherwise have.</td><td class="n">19,687 proteins<br>1.85M entries</td><td>CC-BY</td></tr>
+    <tr><td>Hetionet v1.0</td><td>An <b>independently curated</b> graph. Its compound–gene binding edges come
+      from BindingDB — measured binding. Its value is independence, not accuracy: it overlaps our drug–gene
+      edges by only <b>13.7%</b>, which is what lets us flag a single-source claim.</td>
+      <td class="n">527,530 of<br>2,250,197 mapped</td><td>CC0</td></tr>
+    <tr><td>UniProt (SwissProt)</td><td>Protein sequences, Pfam and InterPro family assignments, domains,
+      signal peptides, subcellular location. A Pfam family <i>is</i> a curated multiple sequence alignment, so
+      joining on it buys the alignment signal without running one.</td>
+      <td class="n">20,429 reviewed<br>19,409 matched</td><td>CC-BY</td></tr>
+    <tr><td>ChEMBL</td><td>Measured Ki / Kd / IC50 / EC50 against the disease's own genes. An experiment, not
+      a score. Fetched on demand.</td><td class="n">live API</td><td>CC-BY-SA</td></tr>
+    <tr><td>AlphaFold DB + PDB</td><td>Does the target even have a structure, and how confident (pLDDT)? This
+      <b>gates</b> structure-based reasoning rather than assuming it is always valid.</td>
+      <td class="n">live API</td><td>CC-BY</td></tr>
+    <tr><td>B3DB</td><td>Blood–brain-barrier labels from in vivo rodent logBB, brain uptake index and
+      microdialysis. Used to give the BBB tool its first <b>held-out</b> accuracy.</td>
+      <td class="n">7,807 compounds</td><td>CC0</td></tr>
+    <tr><td>repoDB</td><td>The external gold standard: approved pairs, and pairs that <b>went into a human
+      trial and failed</b>. The only real negatives in the system.</td>
+      <td class="n">6,677 + 4,123</td><td>open</td></tr>
+    <tr><td>MONDO cross-refs</td><td>Bridges repoDB's UMLS concept ids to our MONDO / EFO / Orphanet / DOID
+      disease ids. Raises the mappable set from 8,698 to 13,132 concepts.</td>
+      <td class="n">21,664 UMLS links</td><td>CC-BY</td></tr>
+    <tr><td>PubMed · ClinicalTrials.gov</td><td>Live corroboration after ranking. Never a model feature.</td>
+      <td class="n">live API</td><td>public</td></tr>
+    <tr><td>PrimeKG</td><td>The graph published benchmarks use — our comparability target.
+      <b>Downloaded, not yet merged.</b></td><td class="n">386 MB</td><td>CC0</td></tr>
+  </table>
+
+  <div class="box warn">
+    <h4>18,601 of the 36,441 "diseases" are not diseases</h4>
+    <p class="small" style="margin:0">They are GWAS measurement traits — "orotic acid measurement" and
+    similar. They are legitimate graph context but are not treatable indications, so they are masked out of
+    every candidate list. Missing this once produced rows of nonsense.</p>
+  </div>
+
+  <h3>One model, used narrowly</h3>
+  <p class="small">TxGemma-9B (quantised, run locally) does exactly two jobs: pull entity spans out of a
+  cleaned question under a JSON schema, and paraphrase evidence that has already been retrieved. It never
+  writes a query, never supplies a fact, and never scores a candidate. A separate graph neural network
+  (TxGNN-style, re-implemented in PyTorch here) contributes <i>one</i> of the 18 channels.</p>
+</section>
+
+
+<!-- ─────────────────────────────── 4. CHANNELS ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">The composite · part 1</div>
+  <h2>The 18 evidence channels — one biological question each</h2>
+  <p class="small">For a given disease, each channel scores all 14,920 drugs. Think of them as 18 independent
+  arguments for why a drug might work, computed over different layers of biology.</p>
+
+  <table>
+    <tr><th style="width:84pt">Channel</th><th>The question it asks</th><th class="n" style="width:42pt">Alone, AP</th></tr>
+    <tr><td><b>gene_direct</b></td><td>Are the drug's targets the disease's own genes? Weighted so that a gene
+      associated with everything counts for less than a specific one.</td><td class="n">0.033</td></tr>
+    <tr><td><b>ppi_proximity</b></td><td>Do its targets sit next to disease genes in the protein interaction
+      network? One diffusion step.</td><td class="n">—</td></tr>
+    <tr><td><b>string_prox</b></td><td>The same question over STRING's <i>weighted</i> interactome, where
+      confidence in each interaction is part of the arithmetic.</td><td class="n">—</td></tr>
+    <tr><td><b>pathway</b></td><td>Do drug targets and disease genes share Reactome pathways?</td><td class="n">—</td></tr>
+    <tr><td><b>go_bp / go_mf / go_cc</b></td><td>Shared Gene Ontology biological process, molecular function,
+      cellular component.</td><td class="n">—</td></tr>
+    <tr><td><b>tissue</b></td><td>Are the drug's targets expressed where the disease genes are? Keys on raw
+      expression, not tissue-specificity, and carries almost no weight.</td><td class="n">—</td></tr>
+    <tr><td><b>pheno_treat</b></td><td>Is the drug already indicated for the disease's own symptoms?</td><td class="n">0.004</td></tr>
+    <tr class="hi"><td><b>pheno_adr</b></td><td><b>Counter-evidence.</b> Does the drug <i>cause</i> those
+      symptoms as an adverse reaction? Enters the model with its sign flipped.</td><td class="n">penalty</td></tr>
+    <tr><td><b>dis_transfer</b></td><td>Is it used in diseases similar to this one? Similarity is computed over
+      shared genes <i>and</i> shared phenotypes. <b>The strongest single channel.</b></td><td class="n">0.079</td></tr>
+    <tr><td><b>drug_transfer</b></td><td>Does it hit the same targets as the drugs that already treat this
+      disease?</td><td class="n">—</td></tr>
+    <tr><td><b>exposure</b></td><td>Does it touch genes linked to the disease's environmental exposures?</td><td class="n">—</td></tr>
+    <tr><td><b>txgnn</b></td><td>A graph neural network trained on the whole graph — a learned embedding rather
+      than a hand-written rule.</td><td class="n">0.028</td></tr>
+    <tr><td><b>het_binds</b></td><td>Does an <i>independent</i> curation (BindingDB, via Hetionet) also record
+      the drug binding a disease gene?</td><td class="n">—</td></tr>
+    <tr><td><b>kg_consensus</b></td><td>How many independent graphs assert this drug's targets at all? One
+      curator counted twice is not corroboration.</td><td class="n">—</td></tr>
+    <tr><td><b>chem_similarity</b></td><td>Is the <i>molecule</i> like the ones used in similar diseases?
+      ECFP4 fingerprint, never scored against the disease's own drugs.</td><td class="n">shipped</td></tr>
+    <tr><td><b>domain_share</b></td><td>Does the drug hit a protein <i>family</i> of the disease's genes?
+      Pfam / InterPro — the route that puts imatinib on KIT from ABL1.</td><td class="n">shipped</td></tr>
+  </table>
+
+  <p class="small"><b>Plus six context features</b> the model is given explicitly rather than left to infer:
+  how many indications the drug already has, how many targets, three raw (un-normalised) channel values, and
+  how many channels fired at once.</p>
+
+  <div class="box">
+    <h4>Why "alone, AP" is mostly blank — and what it means that it is</h4>
+    <p class="small" style="margin:0">Only a few channels were evaluated in isolation, because individually
+    almost all of them are weak: the best single channel reaches AP 0.079 against a base rate of 0.0027. The
+    composite reaches <b>0.2762</b>. The work is in the combination and the confounder control, not in any
+    one layer of biology.</p>
+  </div>
+
+  <div class="box warn">
+    <h4>Two channels are shipped without being claimed as an improvement</h4>
+    <p class="small" style="margin:0"><code>chem_similarity</code> and <code>domain_share</code> are measured
+    and available through the interface. In a controlled A/B on identical splits they changed mean AP by
+    −0.7% and +0.6% — inside the noise. They are in the shipped model and are <b>not claimed as an
+    improvement</b>: they earn their place as corroboration and as hypothesis generators, not as accuracy.</p>
+  </div>
+</section>
+
+
+<!-- ─────────────────────────────── 5. SCORE ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">The composite · part 2</div>
+  <h2>Exactly what the number on screen is</h2>
+
+  <table>
+    <tr><th style="width:16pt">#</th><th style="width:118pt">Step</th><th>What happens, and what it protects against</th></tr>
+    <tr><td><b>1</b></td><td><b>Raw channels</b></td><td>18 scores per drug, each from a different layer of the
+      graph.</td></tr>
+    <tr class="hi"><td><b>2</b></td><td><b>Degree-matched z-score</b></td><td>Each channel is standardised against
+      drugs of <i>comparable popularity</i> — binned on number of targets and number of existing indications.
+      A score of +2 means "high for a drug of this kind", not "high because this drug is famous".</td></tr>
+    <tr><td><b>3</b></td><td><b>Ensemble fusion</b></td><td>Gradient-boosted trees and logistic regression,
+      rank-averaged. Measured on a common split: ensemble 0.269 &gt; trees 0.258 &gt; linear 0.227. On the
+      <i>zero-shot</i> split the ensemble is slightly worse (trees overfit the training diseases), so the
+      linear model is kept for that mode.</td></tr>
+    <tr><td><b>4</b></td><td><b>Isotonic calibration</b></td><td>Maps the raw score to a real probability.
+      Expected calibration error <b>0.618 → 0.0008</b>. Without this the number is a ranking score wearing a
+      percentage sign.</td></tr>
+    <tr class="hi"><td><b>5</b></td><td><b>Confounder screen</b></td><td>Eight tests; each flag multiplies a
+      trust factor into the probability. <i>This is why the number on screen is often lower than the
+      calibrated one, and the flags say why.</i></td></tr>
+    <tr><td><b>6</b></td><td><b>Conformal set</b></td><td>Label-conditional: "this score beats 85% of drugs
+      that really are indicated for comparable diseases". A statement about <i>known true indications</i>,
+      not about the model's self-confidence.</td></tr>
+    <tr><td><b>7</b></td><td><b>Nucleus uncertainty</b></td><td>If the whole ranking is flat, the model is not
+      discriminating, so every probability on it is discounted.</td></tr>
+    <tr><td><b>8</b></td><td><b>Decision</b></td><td>PRIORITISE / WATCHLIST / DISCARD under an explicit utility:
+      one confirmed repurposing is worth 200 wasted follow-ups.</td></tr>
+  </table>
+
+  <h3>The eight confounder tests, and what each multiplies the probability by</h3>
+  <table>
+    <tr><th style="width:92pt">Flag</th><th>What it caught</th><th class="n" style="width:34pt">Factor</th></tr>
+    <tr><td><b>contraindicated</b></td><td>The graph records this drug as contraindicated in this disease.</td><td class="n">×0.25</td></tr>
+    <tr><td><b>adr_conflict</b></td><td>The drug <i>causes</i> the symptoms it is being proposed to treat.</td><td class="n">×0.55</td></tr>
+    <tr><td><b>ontology_leak</b></td><td>A parent or child disease already lists this drug — so a "discovery"
+      would really be a relabelling. Worked example: asking for inflammatory bowel disease used to return
+      haemorrhoid-cream ingredients, because the ontology lists proctitis as a child of IBD.</td><td class="n">×0.5</td></tr>
+    <tr><td><b>degree_prior</b></td><td>The rank is explained by popularity alone.</td><td class="n">×0.7</td></tr>
+    <tr><td><b>comorbidity</b></td><td>One similar disease carries essentially all the transfer evidence — a
+      backdoor path rather than shared biology.</td><td class="n">×0.75</td></tr>
+    <tr><td><b>hub_gene</b></td><td>The connection runs through a gene associated with almost everything.</td><td class="n">×0.8</td></tr>
+    <tr><td><b>single_channel</b></td><td>Only one line of evidence fired.</td><td class="n">×0.85</td></tr>
+    <tr><td><b>single_source</b></td><td>No independent graph replicates this drug's targets.</td><td class="n">×0.9</td></tr>
+  </table>
+
+  <div class="box good">
+    <h4>What a probability of 8% actually means here</h4>
+    <p class="small" style="margin:0">Across the top 1% of all scored pairs, the model predicted 9.30% and the
+    observed rate was <b>9.29%</b>. That is the check worth trusting — not the overall calibration error,
+    which is dominated by the vast majority of pairs that are obviously negative. The decision policy
+    achieves utility <b>+0.306 per pair</b> against −0.025 for always-discard, and the learned policy adds
+    almost nothing over the analytic Bayes rule: the economics do the work, not the reinforcement learning.</p>
+  </div>
+</section>
+
+
+<!-- ─────────────────────────────── 6. PHYSICS ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">Physics &amp; verification</div>
+  <h2>Nine tools, each with its own verdict, accuracy and limits</h2>
+  <p class="small">A tool ships with a <b>measured</b> accuracy or it ships saying it has none, and one with
+  no measured accuracy is weighted down rather than keeping influence it has not earned. Weights are read
+  from a file only the validation script writes, so a number here cannot drift from the last check.</p>
+
+  <table class="tight">
+    <tr><th style="width:74pt">Tool</th><th>What it computes</th><th style="width:118pt">Measured on</th><th class="n" style="width:34pt">Vote weight</th></tr>
+    <tr><td><b>descriptors</b><br><span class="tag t-comp">computed</span></td>
+      <td>MW, cLogP, polar surface area, H-bond donors/acceptors, fraction sp³, QED, and the Lipinski /
+        Veber / Egan / Ghose rule sets.</td>
+      <td>5/6 in-sample. <b>Held out on 640 TDC compounds the binary verdict is near-vacuous</b> —
+        sensitivity 0.998, specificity 0.081. It calls almost everything drug-like.</td>
+      <td class="n">0.539</td></tr>
+    <tr class="hi"><td><b>ionization</b><br><span class="tag t-comp">computed</span></td>
+      <td>Ionisable groups matched by substructure, each with its class pKa → logD at pH 7.4, a CNS-MPO
+        desirability score and a blood–brain-barrier verdict. Salts stripped first.</td>
+      <td><b>Two independent held-out sets, same task</b>: 7,805 B3DB compounds at balanced 0.712 /
+        AUROC 0.794, and 2,039 TDC bbb_martins at balanced <b>0.772</b> / AUROC <b>0.811</b>. (It used to
+        quote 30/31; see the box below.)</td><td class="n">0.742</td></tr>
+    <tr><td><b>herg</b><br><span class="tag t-comp">computed</span></td>
+      <td>The classic cardiac liability pharmacophore: a basic centre protonated at pH 7.4 plus lipophilic
+        aromatic bulk.</td>
+      <td>27/29 on clinical QT is <b>in-sample on 29 drugs</b>. Held out on a related task (TDC
+        in-vitro blockade): balanced <b>0.628</b> on 655, AUROC 0.708 on 13,445.</td>
+      <td class="n">0.628</td></tr>
+    <tr><td><b>toxicophore</b><br><span class="tag t-comp">computed</span></td>
+      <td>PAINS, Brenk and NIH catalogues run <i>separately</i>, plus 14 reactive-metabolite alerts
+        (nitroaromatic, aromatic amine, thiophene, furan, anilide…).</td>
+      <td>13/13 — but that validates that the <i>instrument detects what it names</i>, not that an alert
+        predicts anything. <b>So it earns no extra vote weight.</b></td><td class="n">0.500</td></tr>
+    <tr><td><b>clearance</b><br><span class="tag t-comp">computed</span></td>
+      <td>Extended Clearance Classification: ionisation × MW × permeability → renal excretion or hepatic
+        metabolism.</td>
+      <td>22 drugs with a known primary route — <b>22/22</b>.</td>
+      <td class="n"><span class="tag t-no">never votes</span></td></tr>
+    <tr><td><b>chemotype</b><br><span class="tag t-comp">computed</span></td>
+      <td>Morgan fingerprint Tanimoto similarity to drugs already used for this disease.</td>
+      <td><span class="tag t-none">not measured</span> Low similarity is not evidence against activity.</td>
+      <td class="n">0.700</td></tr>
+    <tr><td><b>property_envelope</b><br><span class="tag t-comp">computed</span></td>
+      <td>A per-property envelope (median, MAD, p10–p90) from every drug the graph records for this
+        disease <i>that has a structure</i>; the candidate is placed in it.</td>
+      <td><span class="tag t-none">not measured</span> Deliberately descriptive: outside the envelope is also
+        exactly how a genuinely new chemotype looks.</td><td class="n">0.550</td></tr>
+    <tr><td><b>measured_affinity</b><br><span class="tag t-meas">measured</span></td>
+      <td>ChEMBL Ki / Kd / IC50 / EC50 against the disease's own genes. An experiment, not a score.</td>
+      <td><span class="tag t-none">not measured</span> Assays are heterogeneous and not directly comparable.</td>
+      <td class="n">0.900</td></tr>
+    <tr><td><b>structure</b><br><span class="tag t-meas">measured</span></td>
+      <td>AlphaFold per-residue confidence (pLDDT) and PDB availability for the target.</td>
+      <td><span class="tag t-none">not measured</span> Availability only — <b>no docking is performed.</b></td>
+      <td class="n">0.600</td></tr>
+  </table>
+
+  <p class="small"><b>ADMET is read across these tools, not as a separate score:</b> absorption from
+  <code>descriptors</code>, distribution from <code>ionization</code>, metabolism and toxicity from
+  <code>toxicophore</code> and <code>herg</code>, excretion from <code>clearance</code>.</p>
+
+  <div class="box warn">
+    <h4>Every tool measured held-out fell. Two still have not been measured.</h4>
+    <p class="small" style="margin:0">The BBB tool reported <b>30/31 (96.8%)</b> on 31 hand-picked drugs,
+    with the decision threshold chosen on those same 31. Run unchanged over two independent held-out sets
+    it gets <b>0.71–0.77</b>. So an in-sample figure on a few dozen compounds is worth roughly <b>25
+    accuracy points of optimism</b>. Applying that lesson: <b>hERG fell 27/29 → 0.628</b> and
+    <b>druglikeness 5/6 → near-vacuous</b> (specificity 0.081 — it calls everything drug-like). All three
+    vote weights were lowered automatically. Worse, on a 13,445-compound library the hERG threshold has
+    <b>specificity 0.285</b>: it is tuned to marketed drugs and must not be trusted on a general chemical
+    library. <b>Still in-sample, and to be assumed flattering: elimination route (22/22) and structural
+    alerts (13/13).</b> Sensitivity (0.66) below specificity (0.77) on BBB is the expected shape — the
+    tool models <i>passive diffusion only</i>, and every mechanism it cannot see (carrier-mediated
+    transport, receptor-mediated transcytosis, adsorptive transcytosis — the peptide route — or a leaky
+    barrier in glioma) is a route <i>into</i> the brain.</p>
+  </div>
+
+  <div class="keep">
+  <h3>How disagreement between tools is handled</h3>
+  <p class="small" style="margin-bottom:0">Agreement between independent physical arguments is real evidence; conflict is information
+  too, so it is reported rather than averaged into a middling number. Spread is a weighted standard deviation
+  across the voting tools, and the thresholds are <b>measured, not chosen</b>: the 75th and 90th percentiles
+  of the spread actually observed across 532 real candidates in seven diseases. So "partly disagree" means
+  the top quartile and "CONFLICT" means the top decile, by construction — and adding a tool recalibrates the
+  flag instead of silently breaking it. A conflict names the dissenting tool.</p>
+  </div>
+
+  <div class="keep">
+  <h3>And a second opinion that is independent by construction</h3>
+  <p class="small">A separate model scores every candidate using signals the ranker never sees — molecular
+  properties, modality, target tractability, tissue exposure, safety load — and is <b>deliberately stripped
+  of every popularity feature</b>, so agreement between the two stages is informative rather than circular.
+  (An early version leaned on "number of existing indications" at 0.40 importance; it was removed for exactly
+  that reason.) Three learners with different inductive biases vote and the stack is calibrated separately.
+  It is shown on every candidate as <b>agree</b>, <b>graph only</b> or <b>molecule only</b>.</p>
+  <div class="box warn">
+    <h4>Two things about it that are easy to get wrong</h4>
+    <p class="small" style="margin:0">The verdict compares the two stages' <b>rank positions</b>, not their
+    probabilities. They are calibrated at different base rates — the verifier near 0.23, the ranker at 1 in
+    369 — so a direct ratio is a category error, and it showed: a log-ratio rule called 123 of 200 candidates
+    a disagreement, which is a flag that teaches you to ignore it. The threshold is now the measured 90th
+    percentile of the rank gap, so the top decile is flagged. And it scores <b>0.460</b> on the approved-vs-
+    failed test overleaf — it does <i>not</i> separate a drug that worked from one that was tried and failed.
+    Agreement is corroboration of <i>plausibility</i>, never of efficacy, and the interface says so.</p>
+  </div>
+  </div>
+</section>
+
+
+<!-- ─────────────────────────────── 7. METRICS ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">Measurement</div>
+  <h2>What is measured, how, and what each number means</h2>
+
+  <h3>The protocol</h3>
+  <p class="small">Diseases are split 900 train / 200 calibrate / 200 test, and <b>no disease appears in two
+  folds</b>. Evaluation ranks the <b>full pool of 14,920 drugs</b> — not a convenient sample of negatives —
+  so the base rate is the real one, 1 in 369. The test disease's ontology family (parents and children) is
+  removed from the transfer channels, so a hit has to be a discovery rather than a relabelling.</p>
+
+  <table class="tight">
+    <tr><th>Metric</th><th>What it means in plain terms</th><th class="n" style="width:62pt">Composite</th><th class="n" style="width:62pt">Popularity alone</th></tr>
+    <tr class="hi"><td><b>Mean average precision</b></td><td>The headline. Roughly: how high up the list the
+      true answers are, averaged over them. At a base rate of 0.0027, chance is 0.0027.</td>
+      <td class="n">0.2762</td><td class="n">0.0775</td></tr>
+    <tr><td><b>Recall @ 50</b></td><td>Of all drugs genuinely indicated for a held-out disease, what fraction
+      appear in the top 50 of 14,920.</td><td class="n">0.510</td><td class="n">0.175</td></tr>
+    <tr><td><b>Recall @ 100</b></td><td>Same, top 100.</td><td class="n">0.653</td><td class="n">0.264</td></tr>
+    <tr><td><b>Median rank</b></td><td>Half of all true indications rank better than this, out of 14,920.</td>
+      <td class="n">51</td><td class="n">418</td></tr>
+    <tr><td><b>Median AUROC</b></td><td class="muted">Reported for comparability only. <b>Do not read it.</b>
+      At this base rate popularity alone scores 0.94, and Rephetio documented a prior scoring 0.979 in-sample
+      collapsing to 0.541 externally.</td><td class="n">0.993</td><td class="n">0.941</td></tr>
+    <tr><td><b>Expected calibration error</b></td><td>Average gap between the predicted probability and the
+      observed rate. 0.0008 means the percentages can be read as percentages.</td>
+      <td class="n">0.618 → 0.0008</td><td class="n">—</td></tr>
+    <tr><td><b>Brier score</b></td><td>Mean squared error of the probability.</td><td class="n">0.0021</td><td class="n">—</td></tr>
+  </table>
+
+  <h3>Comparison to the one published protocol that matches ours</h3>
+  <p class="small">The multiscale interactome (Ruiz, Gao, Zitnik, Leskovec, <i>Nat Commun</i> 2021) also ranks
+  every drug per disease and reports median AUROC / mean AP / mean Recall@50 = <b>0.705 / 0.091 / 0.347</b>
+  over 1,661 drugs. We report <b>0.993 / 0.2762 / 0.510</b> over a 9× larger pool. <b>Caveat honestly:</b>
+  different graph, different indication set, and they hold out drugs where we hold out diseases — so this is
+  indicative, not a controlled comparison.</p>
+
+  <h3>Conformal coverage — fixed, and the fix is the interesting part</h3>
+  <p class="small">A conformal set should contain a genuine indication at the stated rate. It used to be
+  <b>8–10 points short</b>. Diagnosing that required measuring coverage <b>per stratum</b> rather than
+  pooled — and the per-stratum table contradicted the obvious hypothesis.</p>
+  <table class="tight keep">
+    <tr><th>Disease band (drugs already recorded)</th><th class="n">pooled (old)</th><th class="n">stratified + normalised (now)</th><th class="n">test positives</th></tr>
+    <tr><td>band 0 — 1 to 4 drugs</td><td class="n">0.966</td><td class="n">0.911</td><td class="n">146</td></tr>
+    <tr><td>band 1</td><td class="n">0.990</td><td class="n">0.924</td><td class="n">393</td></tr>
+    <tr><td>band 2</td><td class="n">0.981</td><td class="n">0.926</td><td class="n">1,190</td></tr>
+    <tr><td>band 3 — 23+ drugs</td><td class="n">0.741</td><td class="n">0.903</td><td class="n">5,052</td></tr>
+    <tr class="hi"><td><b>all, at a 90% stated level</b></td><td class="n">0.803</td><td class="n"><b>0.908</b></td><td class="n">6,781</td></tr>
+  </table>
+  <p class="small"><b>It was the well-studied diseases that under-covered, not the rare ones</b> — and they
+  hold 75% of the test positives, so the pooled number was essentially their number and the four-fold
+  spread above it was invisible.</p>
+  <p class="small"><b>The cause is mechanical.</b> If a disease has <i>m</i> true indications among
+  N = 14,920 candidates, even a <i>perfect</i> model puts its worst positive at percentile 1 − m/N — 0.987
+  at m = 200, 0.9999 at m = 2. Diseases with many recorded drugs therefore have structurally
+  lower-percentile positives, so any pooled quantile under-covers them. Dividing that out (score a drug at
+  rank <i>r</i> by <b>u = r/m</b>) rescues them and <i>destroys</i> the rare ones — band 0 falls to 0.473,
+  because at m = 2 a drug at rank 10 scores u = 5. Doing <b>both</b> — normalise, then compare only against
+  diseases of comparable <i>m</i> — puts every band within 0.003–0.026 of nominal.</p>
+  <div class="keep">
+  <table class="tight">
+    <tr><th>Stated confidence</th><th class="n">Observed</th><th class="n">Median candidates kept</th><th>Reading</th></tr>
+    <tr><td>95%</td><td class="n">96.0%</td><td class="n">665</td><td class="muted">slightly conservative</td></tr>
+    <tr class="hi"><td>90%</td><td class="n">90.8%</td><td class="n">403</td><td class="muted">on target</td></tr>
+    <tr><td>80%</td><td class="n">79.1%</td><td class="n">220</td><td class="muted">on target</td></tr>
+    <tr><td>50%</td><td class="n">52.6%</td><td class="n">59</td><td class="muted">slightly conservative</td></tr>
+  </table>
+  <p class="small">It now errs <b>conservative and uniformly so</b> — a set containing more than promised is
+  safe; one containing less is a false guarantee. For comparison, the published alternative (Farquhar,
+  SSRN 6669645) reports 91.1% at a 90% level, stratified by therapeutic area. <b>The lasting lesson: never
+  quote a pooled conformal number on its own.</b> It is an average over strata that can be wrong in
+  opposite directions, and whichever stratum carries the mass will dominate it.</p>
+  </div>
+
+  <div class="box">
+    <h4>What is genuinely novel here, stated narrowly enough to defend</h4>
+    <p class="small" style="margin:0">Not conformal prediction in drug repurposing — Farquhar published that
+    first and says so explicitly. What appears to be ours: <b>isotonic-calibrated probabilities carrying a
+    reported calibration error, paired with label-conditional conformal sets and per-prediction confounder
+    flags, evaluated by full ranking.</b> That paper reports no calibration error and no reliability curve;
+    its conformal sets are stratified by therapeutic area rather than by label; the words "confound" and
+    "popularity" do not appear in it; and its test set is 504 pairs at 5:1 sampling rather than a full
+    ranking. Separately, tool-level physical verification with per-tool measured accuracy and stated limits
+    appears in no published repurposing system we could find.</p>
+  </div>
+</section>
+
+
+<!-- ─────────────────────────────── 8. VALIDATION ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">External validation</div>
+  <h2>What happens when you test it against drugs that actually failed</h2>
+  <p class="small">Every number on the previous page comes from held-out edges of the same graph that trained
+  the model, scored against negatives we <i>assumed</i>. repoDB provides the other thing: 4,123 drug–indication
+  pairs that went into a human trial and did not come out approved. A failed pair is a negative somebody paid
+  for.</p>
+
+  <div class="grid3" style="margin:12pt 0 14pt">
+    <div class="stat" style="border-top-color:var(--teal)"><b>94.7%</b><span>Of repoDB's approved pairs that our
+      graph already lists as indications. An independently curated gold standard agrees with our positive
+      labels almost everywhere they overlap.</span></div>
+    <div class="stat" style="border-top-color:var(--red)"><b>0.496</b><span>Approved vs failed, restricted to
+      pairs <i>our graph already endorses</i>. Chance is 0.500. Median rank percentile 0.998 vs 0.997.</span></div>
+    <div class="stat" style="border-top-color:var(--gold)"><b>0.992</b><span>Where a drug that failed in trial
+      sits in the full ranking, out of 14,920 — essentially where true indications sit (0.995), while the
+      drugs we <i>call</i> negatives sit at 0.499.</span></div>
+  </div>
+
+  <h3>Would it have found the ones everyone knows about?</h3>
+  <p class="small">Each pair below is ranked <b>with that drug's own edge for that disease deleted</b>, and
+  the disease's ontology family excluded — so the question is "would we have proposed it", not "can we read
+  it back".</p>
+  <table class="tight">
+    <tr><th>Celebrated repurposing</th><th class="n">rank of 14,920</th><th>&nbsp;</th><th>Celebrated repurposing</th><th class="n">rank</th></tr>
+    <tr><td>sildenafil → pulmonary hypertension</td><td class="n"><b>2</b></td><td></td><td>rituximab → rheumatoid arthritis</td><td class="n">5</td></tr>
+    <tr><td>celecoxib → familial adenomatous polyposis</td><td class="n"><b>2</b></td><td></td><td>duloxetine → fibromyalgia</td><td class="n">6</td></tr>
+    <tr><td>thalidomide → multiple myeloma</td><td class="n"><b>4</b></td><td></td><td>amantadine → Parkinson disease</td><td class="n">6</td></tr>
+    <tr><td>naltrexone → alcohol dependence</td><td class="n">10</td><td></td><td>tofacitinib → ulcerative colitis</td><td class="n">12</td></tr>
+    <tr><td>minoxidil → alopecia</td><td class="n">14</td><td></td><td>aspirin → myocardial infarction</td><td class="n">23</td></tr>
+    <tr><td>dexamethasone → COVID-19</td><td class="n">55</td><td></td><td>zidovudine → HIV</td><td class="n">56</td></tr>
+    <tr><td>colchicine → coronary artery disease</td><td class="n">306</td><td></td><td>raloxifene → breast cancer</td><td class="n">500</td></tr>
+    <tr class="hi"><td><b>median rank 10</b> · 11 of 15 in the top 50</td><td class="n"><b>10</b></td><td></td><td><b>15 of 15 in the top 1,000</b></td><td class="n">—</td></tr>
+  </table>
+  <p class="small">And the distribution that actually counts — all <b>3,139 repoDB approved pairs</b>, each
+  with its own edge hidden: <b>median rank 43</b> of 14,920, quartiles 11 / 43 / 151,
+  <b>53.9% in the top 50</b>, 80.2% in the top 200, 96.8% in the top 1,000.</p>
+  <div class="box warn">
+    <h4>Read both with the caveat</h4>
+    <p class="small" style="margin:0">The famous list is 16 hand-picked successes with <b>no failures in
+    it</b>, so it cannot measure accuracy — it is a smoke test against embarrassment, and a system could ace
+    it and still be useless. Deleting the single edge also does not remove everything: the drug's other
+    indications and the disease's other drugs stay, and these pairs are well documented precisely because
+    they are real. The repoDB distribution is the one to quote — and it still says nothing about the pairs
+    that <i>failed</i>, which is what the rest of this page is about.</p>
+  </div>
+
+  <h3>Which signal, if any, knows the difference?</h3>
+  <p class="small">Every candidate signal scored on the <b>same</b> 2,973 approved / 550 failed pairs. Chance
+  is 0.500.</p>
+  <table>
+    <tr><th>Signal</th><th class="n" style="width:46pt">AUROC</th><th>Kind</th><th>Reading</th></tr>
+    <tr class="hi"><td><b>Physics screen (all seven tools)</b></td><td class="n">0.587</td><td>absolute</td>
+      <td>The best honest signal in the system.</td></tr>
+    <tr><td>hERG rule alone</td><td class="n">0.565</td><td>absolute</td>
+      <td><b>Beats the entire 18-channel composite on nothing but the molecule.</b> Failed drugs carry more
+        cardiac liability — which is mechanistically what you would expect.</td></tr>
+    <tr><td>Structural alerts alone</td><td class="n">0.539</td><td>absolute</td><td>Weak but real.</td></tr>
+    <tr><td>Elimination route</td><td class="n">0.510</td><td>absolute</td><td>Essentially nothing.</td></tr>
+    <tr><td><b>The composite ranker</b></td><td class="n">0.496</td><td>graph</td><td><b>Chance.</b></td></tr>
+    <tr><td>Molecular similarity</td><td class="n">0.483</td><td>relative</td><td>Chance.</td></tr>
+    <tr><td>Protein domain family</td><td class="n">0.452</td><td>relative</td><td>Slightly inverted.</td></tr>
+    <tr><td>Popularity (degree prior)</td><td class="n">0.296</td><td>graph</td>
+      <td>Strongly <i>inverted</i> — the drugs that fail are the <b>more</b> popular ones, because blockbusters
+        get trialled for everything.</td></tr>
+  </table>
+
+  <div class="box warn">
+    <h4>Two signals scored 0.951 and 0.800 and were thrown away</h4>
+    <p class="small" style="margin:0">"Is this edge backed by a drug label" (0.951) and "what phase did the
+    trial reach" (0.800). repoDB's own build scripts show why both are circular: its approved set comes from
+    the same drug-label table our graph imports, and its failed set is filtered to phase ≤ 3 by construction.
+    Both measure the answer wearing a different hat. This is written down here so it is not rediscovered as a
+    success later.</p>
+  </div>
+
+  <h3>The conclusion, stated plainly</h3>
+  <p><b>The ranker is a trial-worthiness model, not an efficacy model.</b> It is very good at putting the
+  drugs a thoughtful investigator would consider near the top of a 15,000-drug list — a drug that was tried
+  and failed ranks at the 99th percentile, which means the system independently nominated the same compounds
+  humans did, having never been shown a trial list. But given two drugs it likes equally, one approved and one
+  terminated, it cannot tell them apart.</p>
+  <p class="small">The counterweight: average precision <i>rises</i> when the definition of "positive" is
+  tightened (any indication 0.271 → phase ≥ 3 0.314 → drug-label-backed 0.317), so it is not <i>merely</i>
+  detecting that a trial happened. Both things are true, and only absolute molecular criteria currently carry
+  any efficacy signal at all.</p>
+</section>
+
+
+<!-- ─────────────────────────────── 9. LIMITS ─────────────────────────────── -->
+<section class="page">
+  <div class="kicker">Honest limits</div>
+  <h2>What this system cannot do</h2>
+
+  <table class="tight">
+    <tr><th style="width:120pt">Limitation</th><th>Detail</th></tr>
+    <tr class="hi"><td><b>It does not predict efficacy</b></td><td>Measured directly: AUROC 0.496 on approved
+      vs failed among pairs it already endorses. Read every headline number as being about <i>ranking
+      plausible hypotheses</i>, which is a different and easier job.</td></tr>
+    <tr><td><b>"True indication" means recorded in one graph</b></td><td>Only 13% of those records reached
+      phase 4. The graph's own biases — curation, publication, prescribing — sit inside the labels.</td></tr>
+    <tr><td><b>Every tool measured held-out fell</b></td><td>BBB 96.8% → 0.71–0.77; hERG 27/29 → 0.628;
+      druglikeness 5/6 → near-vacuous. Elimination route and structural alerts are still in-sample on a few
+      dozen compounds and should be assumed flattering too.</td></tr>
+    <tr><td><b>Conformal sets are slightly conservative</b></td><td>Fixed: 0.908 at a 90% stated level, every
+      difficulty band within 0.003–0.026 of nominal. It now contains slightly more than promised, which is
+      the safe direction.</td></tr>
+    <tr><td><b>No temporal test</b></td><td>A random disease hold-out does not test whether we would have found
+      something <i>before</i> it was known. The honest protocol — train on evidence up to 2019, calibrate
+      2020–22, test on 2023–25 approvals — is not built.</td></tr>
+    <tr><td><b>Real negatives are mapped but not trained on</b></td><td>1,039 observed failures exist in the
+      system and the model is measured against them; the fit still uses sampled unknowns.</td></tr>
+    <tr><td><b>Biologics are largely invisible to chemistry</b></td><td>1,959 of 2,234 biologics have no
+      structure. Every molecular tool returns <i>not assessable</i> with a reason, deliberately, because
+      silence beside adalimumab would read as a negative verdict.</td></tr>
+    <tr><td><b>Peptides have no instrument at all</b></td><td>They cross membranes by routes no
+      passive-diffusion descriptor can see, and no public model exists to adopt.</td></tr>
+    <tr><td><b>No docking, no binding free energy</b></td><td>Those require a receptor structure, a force field
+      and conformer sampling. The structure tool reports whether doing it could ever be justified.</td></tr>
+    <tr><td><b>No numbers on a graph others publish on</b></td><td>The backbone graph has no published machine
+      learning baseline, so our figures float free until we also report on PrimeKG.</td></tr>
+    <tr><td><b>2D fingerprints are blind to chirality</b></td><td>Thalidomide's two enantiomers — one sedative,
+      one teratogen — score 1.000 identical.</td></tr>
+    <tr><td><b>One contended GPU, no queue</b></td><td>Each question runs a 9-billion-parameter model locally.
+      A few concurrent users is fine; a widely posted link is not.</td></tr>
+  </table>
+
+  <h3>Four traps already hit, so they are not hit again</h3>
+  <ol class="tiny" style="padding-left:16pt;color:var(--ink)">
+    <li><b>Sampled negatives inflate everything.</b> A 1:60 negative sample made <i>random</i> score Recall@50
+      ≈ 0.6. Evaluation now uses the full pool, always.</li>
+    <li><b>A drug's own indications leaked into predicting them.</b> Average precision fell 0.85 → 0.58 once
+      half were hidden. The fix is in the evaluation code, permanently.</li>
+    <li><b>Ontology leakage.</b> Without excluding a disease's parents and children you measure relabelling,
+      not discovery.</li>
+    <li><b>Null sort order.</b> Records with no trial phase sorted <i>first</i>, so every phase-less legacy
+      record outranked a phase-4 trial. One withdrawn drug reached rank 30 purely because of it.</li>
+  </ol>
+
+  <h3>Open work, in the order it would change the most</h3>
+  <table class="tight">
+    <tr><td style="width:14pt"><b>1</b></td><td><b>Gene regulation.</b> Nothing in the system knows what a drug
+      <i>does</i> to gene expression — only which genes it touches. Connectivity-map style signature reversal
+      is the first candidate for an absolute <i>biological</i> criterion, and the most promising untried
+      idea.</td></tr>
+    <tr><td><b>2</b></td><td><b>Hold out the remaining tools</b> against public benchmark sets, and expect the
+      numbers to fall.</td></tr>
+    <tr><td><b>3</b></td><td><b>Temporal split</b> — the clearest protocol upgrade available, and the one the
+      published alternative is ahead of us on.</td></tr>
+    <tr><td><b>4</b></td><td><b>Train on the real negatives</b> — 1,039 observed failures sit unused in the
+      fit.</td></tr>
+    <tr><td><b>5</b></td><td><b>Report on PrimeKG</b>, so one number of ours sits beside numbers other people
+      publish.</td></tr>
+  </table>
+
+  <div class="box good keep" style="margin-top:10pt">
+    <h4>The one-sentence summary</h4>
+    <p class="small" style="margin:0">A well-calibrated, confounder-screened hypothesis generator over
+    ~15,000 drugs, with an independent physical-chemistry check and an unusually complete account of what it
+    does not know — whose central open problem is that graph evidence alone does not distinguish a drug that
+    worked from one that was tried and failed.</p>
+  </div>
+</section>
+
+</body>
+</html>

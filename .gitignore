@@ -1,0 +1,50 @@
+# Comments MUST be on their own line. Git does not strip a trailing comment from a
+# pattern, so `tools/   # node` is a literal pattern that matches nothing — which is
+# exactly how an 11 GB tree nearly got staged.
+
+# ── secrets ────────────────────────────────────────────────────────────────────
+# .env holds HF_TOKEN, NEO4J_PASSWORD and UI_TOKEN; the timestamped backups hold
+# older values of the same secrets and are just as sensitive. Copy .env.example.
+.env
+.env.bak-*
+*.pem
+*.key
+
+# ── environments and vendored runtimes (rebuilt by scripts/00_bootstrap.sh) ────
+.venv/
+__pycache__/
+*.py[cod]
+# llama.cpp is cloned and built at a pinned commit by scripts/05_build_llama.sh
+third_party_llama.cpp/
+# user-level node 22 + cloudflared binaries, fetched by the bootstrap
+tools/
+frontend/node_modules/
+# build output: `npm run build` regenerates it
+frontend/dist/
+logs/
+
+# ── model weights ──────────────────────────────────────────────────────────────
+# TxGemma-9B GGUF + Qwen3-Embedding, 5.4 GB. scripts/02_download_gguf.sh fetches them.
+models/
+# TxGNN checkpoints, 108 MiB each — over GitHub's 100 MiB per-file limit.
+# The run metrics and configs beside them ARE tracked.
+runs/**/*.pt
+
+# ── Neo4j store ────────────────────────────────────────────────────────────────
+# The live database (7.7 GB) and the bulk-import CSVs (2.5 GB, single files over
+# 1 GB) are both rebuilt from data/optimuskg by scripts/03_build_import.py and the
+# neo4j-admin import step in scripts/00_bootstrap.sh.
+neo4j/data/
+neo4j/import_csv/
+neo4j/import/
+
+# ── over GitHub's hard 100 MiB per-file limit ──────────────────────────────────
+# PrimeKG edges, 369 MiB. scripts/30_download_layers.sh re-fetches it from
+# Harvard Dataverse (doi:10.7910/DVN/IXA7BM). Everything else under data/ IS tracked.
+data/layers/primekg/edges.csv
+
+# ── third-party material, not ours to redistribute ─────────────────────────────
+# Farquhar, SSRN 6669645 preprint.
+paper.pdf
+
+.DS_Store

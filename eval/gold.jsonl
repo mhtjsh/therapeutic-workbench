@@ -1,0 +1,22 @@
+{"q":"What are the molecular targets of imatinib?","intent":"drug_targets","entity":"IMATINIB","expect":["ABL1","KIT"]}
+{"q":"What is Gleevec's mechanism of action?","intent":"drug_targets","entity":"IMATINIB MESYLATE","expect":["ABL1"]}
+{"q":"What diseases is metformin indicated for?","intent":"drug_indications","entity":"METFORMIN","expect":["type 2 diabetes mellitus"]}
+{"q":"Which genes are associated with cystic fibrosis?","intent":"disease_genes","entity":"cystic fibrosis","expect":["CFTR"]}
+{"q":"Which genes are linked to Lou Gehrig disease?","intent":"disease_genes","entity":"amyotrophic lateral sclerosis","expect":["SOD1","TARDBP"]}
+{"q":"Do warfarin and aspirin interact?","intent":"drug_interactions","entity":"WARFARIN","expect":["anticoagulant"]}
+{"q":"What drugs target EGFR?","intent":"gene_drugs","entity":"EGFR","expect":["AFATINIB"]}
+{"q":"Which drugs are used to treat type 2 diabetes?","intent":"disease_drugs","entity":"type 2 diabetes mellitus","expect":["BUFORMIN"]}
+{"q":"Which drugs are used for high blood pressure?","intent":"disease_drugs","entity":"hypertensive disorder","expect":["AMLODIPINE"]}
+{"q":"Which enzymes metabolize warfarin?","intent":"drug_metabolism","entity":"WARFARIN","expect":["CYP1A2"]}
+{"q":"What pathways is TP53 involved in?","intent":"gene_pathways","entity":"TP53","expect":["Activation of NOXA"]}
+{"q":"What targets do imatinib and dasatinib share?","intent":"shared_targets","entity":"IMATINIB","expect":["ABL1","KIT"]}
+{"q":"Which drugs could be repurposed for Alzheimer's disease?","intent":"repurpose_for_disease","entity":"Alzheimer disease","expect":["HYPOTHESIS","GRIN1"]}
+{"q":"Suggest new indications for metformin","intent":"repurpose_for_drug","entity":"METFORMIN","expect":["HYPOTHESIS"]}
+{"q":"Tell me about pembrolizumab","intent":"entity_info","entity":"PEMBROLIZUMAB","expect":["Antibody"]}
+{"q":"What are the clinical features of Marfan syndrome?","intent":"disease_phenotypes","entity":"Marfan syndrome","expect":["Abdominal aortic aneurysm"]}
+{"q":"How is metformin connected to type 2 diabetes mellitus?","intent":"connection","entity":"METFORMIN","expect":["DRUG_DISEASE"]}
+{"q":"In which conditions is ibuprofen contraindicated?","intent":"drug_contraindications","entity":"IBUPROFEN","expect":["Arrhythmia"]}
+{"q":"What are the adverse reactions of lenalidomide?","intent":"drug_side_effects","entity":"lenalidomide","expect":["Deep vein thrombosis"]}
+{"q":"What side effects does hydrochlorothiazide cause?","intent":"drug_side_effects","entity":"hydrochlorothiazide","expect":["Weakness"]}
+{"q":"Which proteins interact with KRAS?","intent":"gene_interactors","entity":"KRAS","expect":["ABCD3"]}
+{"q":"What is the capital of France?","intent":"other","entity":null,"expect":[]}

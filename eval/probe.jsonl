@@ -1,0 +1,25 @@
+{"q":"what else can semaglutide be used for apart from weight loss?","why":"lay phrase 'weight loss' + exclusion"}
+{"q":"is metformin safe in kidney failure?","why":"safety question -> contraindications"}
+{"q":"my patient is on warfarin, what painkillers can I give?","why":"clinical framing, class noun 'painkillers'"}
+{"q":"drugs for BP that dont cause cough","why":"negated side effect constraint"}
+{"q":"compare imatinib and dasatinib","why":"comparison intent"}
+{"q":"what is the dose of metformin?","why":"NOT in KG - must refuse gracefully"}
+{"q":"who makes Ozempic?","why":"NOT in KG - manufacturer"}
+{"q":"Ozempic uses","why":"brand name, terse"}
+{"q":"statins and diabetes risk","why":"drug class + outcome"}
+{"q":"which cancer drugs target kinases?","why":"class-level, two hops"}
+{"q":"genes common to alzheimers and parkinsons","why":"intersection of two diseases"}
+{"q":"drugs that treat both diabetes and obesity","why":"intersection of two diseases, drug side"}
+{"q":"what causes PCOS?","why":"abbreviation + aetiology"}
+{"q":"side effects of the drug used for CML","why":"indirect reference - two hops"}
+{"q":"is aspirin contraindicated in asthma?","why":"yes/no + specific pair"}
+{"q":"metformin vs sitagliptin mechanism","why":"comparison of mechanisms"}
+{"q":"newer alternatives to donepezil","why":"alternatives = same-indication drugs"}
+{"q":"can I use semaglutide in a patient with pancreatitis?","why":"safety, specific condition"}
+{"q":"top repurposing candidates for ALS that are already approved","why":"repurpose + approved filter + abbreviation"}
+{"q":"which drugs hit both EGFR and HER2?","why":"two-gene intersection"}
+{"q":"what proteins does aspirin bind?","why":"targets, lay verb"}
+{"q":"list biomarkers for breast cancer","why":"biomarker ~ gene association"}
+{"q":"treatment options in early parkinsons disease","why":"stage qualifier, should still work"}
+{"q":"drug interactions of clopidogrel with PPIs","why":"class noun PPIs"}
+{"q":"what happens if you take ibuprofen with lithium?","why":"interaction, colloquial"}

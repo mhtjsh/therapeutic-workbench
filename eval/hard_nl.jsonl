@@ -1,0 +1,43 @@
+{"q":"semaglutide is used for which diseases other than obesity and sugar?","intent":"drug_indications","excl":["obesity","diabetes mellitus"],"must_not":["obesity","type 2 diabetes mellitus"],"must":["Alzheimer disease"]}
+{"q":"what is used for sugar?","intent":"disease_drugs","entity":"diabetes mellitus"}
+{"q":"which approved drugs treat high BP?","intent":"disease_drugs","entity":"hypertension","filters":{"approved_only":true}}
+{"q":"apart from CML what else does imatinib treat?","intent":"drug_indications","excl":["chronic myeloid leukemia"]}
+{"q":"top 5 side effects of clozapine","intent":"drug_side_effects","filters":{"limit":5}}
+{"q":"how does metformin actually work?","intent":"drug_targets","entity":"METFORMIN"}
+{"q":"which genes are linked to fits?","intent":"phenotype_genes","entity":"Seizure"}
+{"q":"drugs that could be repurposed for alzheimers excluding donepezil","intent":"repurpose_for_disease","excl":["donepezil"]}
+{"q":"is it safe to take warfarin with aspirin?","intent":"drug_interactions"}
+{"q":"what should I avoid if I have liver problems and take ibuprofen?","intent":"drug_contraindications","entity":"IBUPROFEN"}
+{"q":"which enzymes clear warfarin from the body?","intent":"drug_metabolism","entity":"WARFARIN"}
+{"q":"what are the symptoms of Marfan syndrome?","intent":"disease_phenotypes","entity":"Marfan syndrome"}
+{"q":"which drugs block EGFR?","intent":"gene_drugs","entity":"EGFR"}
+{"q":"what diseases is BRCA1 implicated in?","intent":"gene_diseases","entity":"BRCA1"}
+{"q":"tell me about pembrolizumab","intent":"entity_info"}
+{"q":"what treats blood cancer?","intent":"disease_drugs","entity":"leukemia"}
+{"q":"medicines for acidity other than omeprazole","intent":"disease_drugs","excl":["omeprazole"]}
+{"q":"what targets do imatinib and dasatinib share?","intent":"shared_targets"}
+{"q":"which pathways is TP53 part of?","intent":"gene_pathways","entity":"TP53"}
+{"q":"adverse reactions to lenalidomide","intent":"drug_side_effects","entity":"lenalidomide"}
+{"q":"new indications for metformin besides diabetes","intent":"repurpose_for_drug","excl":["diabetes mellitus"]}
+{"q":"drugs for RA that are not withdrawn","intent":"disease_drugs","entity":"rheumatoid arthritis","filters":{"exclude_withdrawn":true}}
+{"q":"what is prescribed for high cholesterol?","intent":"disease_drugs","entity":"familial hypercholesterolemia"}
+{"q":"which medicines are given in TB?","intent":"disease_drugs","entity":"tuberculosis"}
+{"q":"what does aspirin interact with?","intent":"drug_interactions","entity":"ASPIRIN"}
+{"q":"genes behind lou gehrig disease","intent":"disease_genes","entity":"amyotrophic lateral sclerosis"}
+{"q":"repurposing candidates for parkinsons, phase 2 or above","intent":"repurpose_for_disease","filters":{"min_phase":2}}
+{"q":"what is the mechanism of action of pembrolizumab?","intent":"drug_targets","entity":"PEMBROLIZUMAB"}
+{"q":"treatments for fatty liver","intent":"disease_drugs","entity":"fatty liver disease"}
+{"q":"which proteins interact with KRAS?","intent":"gene_interactors","entity":"KRAS"}
+{"q":"is aspirin contraindicated in asthma?","intent":"pair_check"}
+{"q":"genes common to alzheimers and parkinsons","intent":"shared_genes"}
+{"q":"which drugs hit both EGFR and HER2?","intent":"multi_target_drugs"}
+{"q":"drugs that treat both diabetes and obesity","intent":"shared_drugs"}
+{"q":"which cancer drugs target kinases?","intent":"target_class_drugs"}
+{"q":"can I use semaglutide in a patient with pancreatitis?","intent":"pair_check"}
+{"q":"treatment options in early parkinsons disease","intent":"disease_drugs"}
+{"q":"best drug for IBD from cardiac pathology","intent":"repurpose_for_disease"}
+{"q":"repurposing candidates for ALS among oncology drugs","intent":"repurpose_for_disease"}
+{"q":"kinase inhibitors for lung cancer","intent":"target_class_drugs"}
+{"q":"best drug for ibd from rheumatoid arthritis pathology","intent":"repurpose_for_disease","entity":"inflammatory bowel disease"}
+{"q":"which drugs from psoriasis drugs could treat crohn's disease","intent":"repurpose_for_disease"}
+{"q":"drugs for lupus from the kinase class","intent":"disease_drugs"}

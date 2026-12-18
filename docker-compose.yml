@@ -1,0 +1,37 @@
+# Neo4j for the Therapeutic Workbench.
+#
+# Reproduces the container this system was built against, including the ports.
+# 27687/27474 rather than 7687/7474 on purpose: other databases run on this class
+# of box and the default ports are left free for them. Both are bound to 127.0.0.1,
+# so the database is never exposed beyond the host — the workbench is the only
+# thing that should reach it, and it reaches it over loopback.
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: optimuskg-neo4j
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27474:7474"
+      - "127.0.0.1:27687:7687"
+    environment:
+      # Read from .env. Only applied when neo4j/data is EMPTY: once the store exists
+      # the password lives inside it, and changing this variable does nothing.
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}"
+      # 4 GB page cache holds the hot part of a ~7 GB store. Raise both on a bigger
+      # box; the import step below is the memory-hungry one, not serving.
+      NEO4J_server_memory_heap_initial__size: 2g
+      NEO4J_server_memory_heap_max__size: 4g
+      NEO4J_server_memory_pagecache_size: 4g
+      NEO4J_PLUGINS: '["apoc"]'
+    volumes:
+      - ./neo4j/data:/data
+      - ./neo4j/import:/var/lib/neo4j/import
+      # scripts/03_build_import.py writes here; neo4j/import_args.txt names the files
+      # by their path INSIDE the container, which is why this mount point is /csv.
+      - ./neo4j/import_csv:/csv:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
