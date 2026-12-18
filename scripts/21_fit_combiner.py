@@ -36,9 +36,28 @@ ap.add_argument("--conformal", default="mondrian_normalised",
                 help="which conformal scheme to SHIP; all three are measured and printed either way")
 ap.add_argument("--strata", type=int, default=4,
                 help="Mondrian conformal bands of disease difficulty; 1 disables stratification")
+ap.add_argument("--temporal", default="", metavar="C1,C2",
+                help="TIME split by drug approval year: train on what was known at the end of year C1, calibrate on drugs "
+                     "first approved in (C1, C2], test on drugs approved after C2. The held drugs' indication, phenotype "
+                     "and contraindication rows are removed from every feature, so nothing about them is known in advance. "
+                     "Pair with a TxGNN run trained with --mode temporal.")
 a = ap.parse_args(); rng = np.random.default_rng(a.seed); t0 = time.time()
 
 M = build_matrices()
+TEMPORAL = None
+if a.temporal:
+    import scipy.sparse as _sp
+    c1, c2 = (int(x) for x in a.temporal.split(","))
+    _yr = M["drug_year"]
+    _hc = (_yr > c1) & (_yr <= c2); _ht = _yr > c2                      # cal-period and test-period drugs; undated = background
+    IND_FULL = M["IND"]
+    _keep = _sp.diags((~(_hc | _ht)).astype(np.float32))
+    M = dict(M)
+    for _k in ("IND", "PIND", "PADR", "PCON", "CON"): M[_k] = (_keep @ M[_k]).tocsr()
+    M["drug_nind"] = np.asarray((M["IND"] > 0).sum(1)).ravel()
+    TEMPORAL = {"c1": c1, "c2": c2, "hc": _hc, "ht": _ht}
+    print(f"TEMPORAL split: known <= {c1}; calibrate on {int(_hc.sum())} drugs first approved {c1+1}-{c2}; "
+          f"test on {int(_ht.sum())} drugs approved after {c2}. Held drugs have no indication/phenotype/CON rows in any feature.", flush=True)
 tx = None
 if a.txgnn != "none":
     from txgnn.infer import TxGNNInfer
@@ -80,12 +99,12 @@ def labels(x, half=False):
                 else:
                     hold_half[x] = set(); lab_full[key] = full
             else: lab_full[key] = full
-        else: lab_full[key] = (np.asarray(IND[:, x].todense()).ravel()[D] > 0)
+        else: lab_full[key] = (np.asarray((IND_FULL if TEMPORAL else IND)[:, x].todense()).ravel()[D] > 0)
     return lab_full[key]
 
 def feats(x, half=False):
     if DRUGDIR: return bank.features_aug_drug(x, hide=hold_half.get(x) if half else None)[0]
-    return bank.features_aug(x, exclude=conf_mod.family(x) - {x})[0]
+    return bank.features_aug(x, exclude=(set() if TEMPORAL else conf_mod.family(x) - {x}))[0]
 if DRUGDIR:
     nn = np.asarray((IND > 0).sum(1)).ravel()
     cands = [int(x) for x in M["drugs"] if nn[x] >= 2]
@@ -102,17 +121,41 @@ if a.zeroshot_only and tx is not None:
     k = len(held) // 2
     folds = {"train": rest[: a.n], "cal": held[:k], "test": held[k:]}
     print(f"zero-shot mode: {len(held)} diseases the model never saw a drug for", flush=True)
+elif TEMPORAL:
+    _col = lambda Mx, rows: np.asarray((Mx[rows] > 0).sum(0)).ravel()
+    _full = IND_FULL
+    n_tr = np.asarray((IND > 0).sum(0)).ravel()                           # known at the cutoff
+    n_hc = _col(_full, np.where(TEMPORAL["hc"])[0]); n_ht = _col(_full, np.where(TEMPORAL["ht"])[0])
+    dis_all = [int(d) for d in M["diseases"]]
+    folds = {"train": [d for d in dis_all if n_tr[d] >= 2], "cal": [d for d in dis_all if n_hc[d] >= 1],
+             "test": [d for d in dis_all if n_ht[d] >= 1]}
+    for k in ("cal", "test"): rng.shuffle(folds[k])
+    rng.shuffle(folds["train"]); folds["train"] = folds["train"][: a.n]; folds["cal"] = folds["cal"][: a.eval_n]; folds["test"] = folds["test"][: a.eval_n]
 else:
     rng.shuffle(cands)
     folds = {"train": cands[: a.n], "cal": cands[a.n: a.n + a.eval_n], "test": cands[a.n + a.eval_n: a.n + 2 * a.eval_n]}
 print({k: len(v) for k, v in folds.items()}, flush=True)
 
+if TEMPORAL:
+    HELD_D = np.isin(D, np.where(TEMPORAL["hc"] | TEMPORAL["ht"])[0])
+    HC_D = np.isin(D, np.where(TEMPORAL["hc"])[0]); HT_D = np.isin(D, np.where(TEMPORAL["ht"])[0])
+    def tlabels(dis, role):
+        """(positives, candidate mask) for a disease in one period. train: what was known at the cutoff. cal: the
+        pairs first recorded for drugs approved in (C1, C2]. test: pairs for drugs approved after C2. Drugs
+        already known for the disease at that point are not candidates - nobody asks for what is already listed."""
+        known = np.asarray(IND[:, dis].todense()).ravel()[D] > 0                    # masked: train-era + undated
+        full = np.asarray(IND_FULL[:, dis].todense()).ravel()[D] > 0
+        if role == "train": return known, ~HELD_D
+        if role == "cal": return full & HC_D, ~known & ~HT_D
+        return full & HT_D, ~known & ~(full & HC_D)
+
 # ---------------------------------------------------------------- train fold: sampled negatives
 X, Y = [], []
 for n, dis in enumerate(folds["train"]):
-    y = labels(dis, half=DRUGDIR); Z = feats(dis, half=DRUGDIR); pi = np.where(y)[0]
+    y = labels(dis, half=DRUGDIR) if not TEMPORAL else tlabels(dis, "train")[0]; Z = feats(dis, half=DRUGDIR); pi = np.where(y)[0]
     if not len(pi): continue
-    ni = rng.choice(np.where(~y)[0], size=min(a.neg, int((~y).sum())), replace=False)
+    _pool = np.where(~y)[0] if not TEMPORAL else np.where(~y & ~HELD_D)[0]
+    ni = rng.choice(_pool, size=min(a.neg, len(_pool)), replace=False)
     idx = np.r_[pi, ni]; X.append(Z[idx][:, cidx]); Y.append(np.r_[np.ones(len(pi)), np.zeros(len(ni))])
     if n % 200 == 0: print(f"  train {n}/{len(folds['train'])} ({time.time()-t0:.0f}s)", flush=True)
 Xtr = np.concatenate(X); ytr = np.concatenate(Y)
@@ -135,12 +178,21 @@ def sweep(ds, tag):
     at serving time, because when someone asks "what else for IBD" the graph already lists IBD's drugs."""
     S, L, extra, nk = [], [], {c: [] for c in ("gene_direct", "dis_transfer", "txgnn", "pheno_treat")}, []
     for n, dis in enumerate(ds):
-        y = labels(dis, half=DRUGDIR); Z = feats(dis, half=DRUGDIR)
-        if y.sum() == 0: continue
-        S.append(model.score(Z[:, cidx]).astype(np.float32)); L.append(y); nk.append(int(y.sum()))
+        if TEMPORAL:
+            y, kp = tlabels(dis, tag)
+            y = y & kp
+            if y.sum() == 0: continue
+            Z = feats(dis)[kp]; y = y[kp]; KEEP[tag].append(kp)
+            S.append(model.score(Z[:, cidx]).astype(np.float32)); L.append(y)
+            nk.append(int((np.asarray(IND[:, dis].todense()).ravel()[D] > 0).sum()))     # drugs the graph lists at the cutoff
+        else:
+            y = labels(dis, half=DRUGDIR); Z = feats(dis, half=DRUGDIR)
+            if y.sum() == 0: continue
+            S.append(model.score(Z[:, cidx]).astype(np.float32)); L.append(y); nk.append(int(y.sum()))
         for c in extra: extra[c].append(Z[:, CHANNELS.index(c)].astype(np.float32) if (c != "txgnn" or tx) else np.zeros(Z.shape[0], np.float32))
         if n % 100 == 0: print(f"  {tag} {n}/{len(ds)} ({time.time()-t0:.0f}s)", flush=True)
     return S, L, extra, np.asarray(nk)
+KEEP = {"cal": [], "test": []}
 Sc, Lc, _, NKc = sweep(folds["cal"], "cal")
 St, Lt, Et, NKt = sweep(folds["test"], "test")
 def wpct(arrs):
@@ -179,9 +231,9 @@ def auroc(y, s):
     if n1 == 0 or n0 == 0: return float("nan")
     ranks = np.arange(1, len(y) + 1)
     return float((ranks[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
-methods = {"composite": St, "degree_prior": [prior] * len(St), "gene_direct": Et["gene_direct"],
+methods = {"composite": St, "degree_prior": [prior] * len(St) if not TEMPORAL else [prior[k] for k in KEEP["test"]], "gene_direct": Et["gene_direct"],
            "dis_transfer": Et["dis_transfer"], "pheno_treat": Et["pheno_treat"],
-           "random": [rng.random(len(St[0])).astype(np.float32) for _ in St]}
+           "random": [rng.random(len(v)).astype(np.float32) for v in St]}
 if tx: methods["txgnn"] = Et["txgnn"]
 res = {}
 for nm, arrs in methods.items():
@@ -239,7 +291,7 @@ for k in range(n_bands):
 # So divide it out: for a drug at rank r from the top, score u = r / m. A perfect model gives every
 # positive u < 1 whatever m is. Feeding -u into the same machinery keeps "higher is better" and the
 # existing conformal arithmetic unchanged.
-NDRUG = len(St[0])
+NDRUG = int(np.mean([len(v) for v in St]))
 def normed(W, NK):
     return [-((NDRUG - 1) * (1.0 - v) / max(int(NK[i]), 1)).astype(np.float32) for i, v in enumerate(W)]
 Uc, Ut = normed(Wc, NKc), normed(Wt, NKt)
@@ -313,7 +365,9 @@ print(f"  (warm-start Bayes rule alone: {util(bayes):+.4f})")
 print("action mix:", {k: int((acts == k).sum()) for k in ACTIONS},
       " | precision of PRIORITISE:", f"{yt[acts=='PRIORITISE'].mean():.3f}" if (acts == 'PRIORITISE').any() else "n/a")
 
-report = {"mode": "zeroshot" if a.zeroshot_only else "random", "n_diseases": {k: len(v) for k, v in folds.items()},
+report = {"mode": "temporal" if TEMPORAL else ("zeroshot" if a.zeroshot_only else "random"),
+          "temporal": ({"known_through": TEMPORAL["c1"], "calibrate_through": TEMPORAL["c2"], "held_cal_drugs": int(TEMPORAL["hc"].sum()),
+                        "held_test_drugs": int(TEMPORAL["ht"].sum())} if TEMPORAL else None), "n_diseases": {k: len(v) for k, v in folds.items()},
           "n_drugs": int(len(St[0])), "direction": a.direction, "base_rate": float(yc.mean()), "ranking": res, "conformal_coverage": cov, "reward_ratio": float(__import__("os").environ.get("TRAG_REWARD", 200.0)),
           "conformal_set_size": setsz, "conformal_scheme": a.conformal,
           "conformal_coverage_all_schemes": COV, "conformal_coverage_pooled": cov_pooled,

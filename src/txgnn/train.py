@@ -19,6 +19,9 @@ def main():
     # zeroshot mode only. Defaults (0.10 / 0.05) reproduce the original runs; 0.10 / 0.10 is the 80/10/10
     # disease split (train / validation / test), see scripts/46_split_80_10_10.sh
     ap.add_argument("--test-frac", type=float, default=0.10); ap.add_argument("--val-frac", type=float, default=0.05)
+    # temporal mode: drugs whose concept indices are listed here (approved after the training cutoff) lose every
+    # drug-disease pair, so the model is trained only on what was known at the cutoff. scripts/48_temporal_split.sh
+    ap.add_argument("--held-drugs", default=None)
     a = ap.parse_args()
     torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
     dev = torch.device("cuda")
@@ -42,6 +45,11 @@ def main():
         m_te = np.array([d in te_d for d in pos[:, 1]]); m_va = np.array([d in va_d for d in pos[:, 1]])
         test, val, train = pos[m_te], pos[m_va], pos[~m_te & ~m_va]
         hold = te_d | va_d; neg_train = neg[[d not in hold for d in neg[:, 1]]]
+    elif a.mode == "temporal":
+        held = set(int(x) for x in np.load(a.held_drugs))
+        keep = np.array([int(d) not in held for d in pos[:, 0]]); keepn = np.array([int(d) not in held for d in neg[:, 0]])
+        train, val, test, neg_train = pos[keep], pos[:0], pos[:0], neg[keepn]
+        print(f"temporal: {len(held)} held drugs, {int((~keep).sum())} pairs removed", flush=True)
     else:
         train, val, test, neg_train = pos, pos[:0], pos[:0], neg
     print(f"split {a.mode}: train {len(train)} val {len(val)} test {len(test)}", flush=True)
