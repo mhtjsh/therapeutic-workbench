@@ -72,10 +72,18 @@ fi
 # ── datasets ───────────────────────────────────────────────────────────────────
 if want data; then
   say "datasets (most are already in the repo; this fills the gaps)"
-  # Only PrimeKG's edges.csv is missing from a fresh clone — 369 MiB, over GitHub's
-  # per-file limit. 30_download_layers.sh skips anything already present.
+  # PrimeKG ships compressed: 369 MiB of edges is 25.8 MiB gzipped, which fits in an
+  # ordinary git object and costs no LFS quota. src/repurpose/layers.py reads the
+  # plain CSV (polars' scan_csv does not take a compressed path), so unpack it here
+  # rather than changing a code path on the serving side.
+  if [ -s data/layers/primekg/edges.csv.gz ] && [ ! -s data/layers/primekg/edges.csv ]; then
+    echo "unpacking PrimeKG edges (25.8 MiB -> 369 MiB)"
+    gunzip -k data/layers/primekg/edges.csv.gz
+  fi
+  # Fallbacks, in case the repo was taken without its data: both scripts skip
+  # anything already on disk, so a complete clone makes them no-ops.
   [ -s data/optimuskg/nodes/drug.parquet ] || scripts/01_download_kg.sh
-  scripts/30_download_layers.sh
+  [ -s data/layers/string/links.txt.gz ] || scripts/30_download_layers.sh
 fi
 
 # ── Neo4j store ────────────────────────────────────────────────────────────────

@@ -176,7 +176,7 @@ It is left failing rather than rewritten to match.
 ## Layout
 ```
 scripts/01..04      OptimusKG download → neo4j-admin CSV → Neo4j + indexes
-scripts/10,11       TxGNN graph tensors, training (random / zeroshot / final splits)
+src/txgnn/train.py  TxGNN training (random / zeroshot / final splits); see §retrain in DEPLOY.md
 scripts/21,22       fit composite (combiner → isotonic → conformal → policy); fit the independent verifier
 scripts/23          validate every physics tool (BBB, druglikeness, hERG, ECCS clearance, structural
                     alerts) against textbook answers; writes cache/physics_accuracy.json

@@ -38,9 +38,10 @@ neo4j/data/
 neo4j/import_csv/
 neo4j/import/
 
-# ── over GitHub's hard 100 MiB per-file limit ──────────────────────────────────
-# PrimeKG edges, 369 MiB. scripts/30_download_layers.sh re-fetches it from
-# Harvard Dataverse (doi:10.7910/DVN/IXA7BM). Everything else under data/ IS tracked.
+# ── derived from a file that IS in the repo ────────────────────────────────────
+# PrimeKG ships as edges.csv.gz (25.8 MiB). The 369 MiB plain CSV that
+# src/repurpose/layers.py reads is unpacked from it by scripts/00_bootstrap.sh,
+# so it is build output, not source. ALL of data/ is in the repo.
 data/layers/primekg/edges.csv
 
 # ── third-party material, not ours to redistribute ─────────────────────────────

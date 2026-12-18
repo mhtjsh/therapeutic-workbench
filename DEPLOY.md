@@ -88,6 +88,27 @@ Both browser checks want the cached Chromium build **1248**, at
 `~/.cache/ms-playwright/chromium-1248/chrome-linux-arm64/chrome`, and the 3D one
 needs `--enable-unsafe-swiftshader` because headless Chrome has no GPU.
 
+## Retraining TxGNN (optional)
+
+`runs/{random,zeroshot,final}_v1/h.npy` ships in the repo and is what the `txgnn`
+evidence channel reads at serving time, so you never have to train to run the
+system. The checkpoints (`model.pt`, 108 MiB each) are not in the repo. To train
+from scratch:
+
+```bash
+set -a; . ./.env; set +a; export PYTHONPATH=src
+.venv/bin/python -m txgnn.train --mode random   --name random_v1
+.venv/bin/python -m txgnn.train --mode zeroshot --name zeroshot_v1
+```
+
+`--mode` is `random` or `zeroshot`; `--pre`/`--ft` set pre-training and fine-tuning
+epochs (300 each by default), `--dim` the embedding width. Output lands in
+`runs/<name>/`. **Only two trainings fit on one GPU at a time** — a third makes the
+CPU setup phase about twenty times slower.
+
+This is a pure-PyTorch re-implementation (`src/txgnn/`). The official package needs
+DGL 0.5 and an old torch, and its published weights are for PrimeKG, not OptimusKG.
+
 ## Exposing it, and the limits of doing so
 
 `UI_AUTH=on` requires `UI_TOKEN` on every request. `UI_AUTH=off` serves anonymously
@@ -101,7 +122,8 @@ Candidates are computational hypotheses. The UI says so on screen and so should 
 
 ## What is in the repo and what is fetched
 
-Tracked: all source, the datasets under `data/` (~371 MiB), and the fitted artefacts
+Tracked: all source, every dataset under `data/` (PrimeKG's 369 MiB `edges.csv`
+ships gzipped at 25.8 MiB and is unpacked by the bootstrap), and the fitted artefacts
 under `cache/` (~133 MiB — the combiner, verifier, sparse matrices, fingerprints and
 protein bank), so a clone can serve without refitting anything.
 
@@ -111,8 +133,7 @@ Fetched or built by the bootstrap, and deliberately not tracked:
 |---|---|
 | `models/` | 5.4 GB of GGUF weights |
 | `neo4j/data`, `neo4j/import_csv` | 7.7 GB + 2.5 GB, rebuilt from `data/optimuskg` |
-| `data/layers/primekg/edges.csv` | 369 MiB — over GitHub's 100 MiB per-file limit |
-| `runs/**/*.pt` | TxGNN checkpoints, 108 MiB each — same limit. The run metrics beside them are tracked |
+| `runs/**/*.pt` | TxGNN checkpoints, 108 MiB each — over GitHub's 100 MiB per-file limit. Only needed to resume training; `h.npy` is what serving reads and it is tracked |
 | `third_party_llama.cpp/`, `tools/`, `.venv/`, `frontend/node_modules`, `frontend/dist` | build trees and vendored runtimes |
 | `paper.pdf` | a third-party preprint (Farquhar, SSRN 6669645), not ours to redistribute |
 
