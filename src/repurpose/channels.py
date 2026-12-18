@@ -34,6 +34,11 @@ CHANNELS = ["gene_direct", "ppi_proximity", "pathway", "go_bp", "go_mf", "go_cc"
             "chem_similarity", # ECFP4 Tanimoto to the drugs used in SIMILAR diseases (never this one)
             "domain_share"]    # UniProt Pfam/InterPro: does the drug hit a protein FAMILY of disease genes?
 PENALTY = {"pheno_adr"}
+# DIRECTION channels (src/repurpose/signatures.py). OPT-IN, not in CHANNELS: measured on 183 signature-bearing
+# diseases they carry no signal beyond the unsigned overlap (scripts/49, README "Direction: a negative result"),
+# so a default refit must not absorb them. ChannelBank(signatures=True) computes them into raw().
+DIRECTION = ["sig_reverse", "target_direction"]
+SUPPORTED = ("sig_reverse", "target_direction")
 
 
 def _unit(v):
@@ -75,7 +80,7 @@ class DegreeNull:
 
 
 class ChannelBank:
-    def __init__(self, M, tx=None, chem=True, proteins=True):
+    def __init__(self, M, tx=None, chem=True, proteins=True, signatures=False):
         self.M = M; self.tx = tx; self.null = DegreeNull(M)
         # Molecular structure. Optional and lazy: an old cache or a box without RDKit must still fit and
         # serve, with the channel zero-filled and `chem_unavailable` recording why - a silent zero and an
@@ -98,7 +103,14 @@ class ChannelBank:
                 self._domA = self.prot.domain_matrix("interpro")
             except Exception as e:
                 self.prot_unavailable = f"{type(e).__name__}: {e}"[:200]
-        self.drugs = M["drugs"]; self.dpos = {int(c): i for i, c in enumerate(M["diseases"])}
+        self.sig = None; self.sig_unavailable = None
+        if signatures:
+            try:
+                from .signatures import SignatureBank
+                self.sig = SignatureBank(M)
+            except Exception as e:
+                self.sig_unavailable = f"{type(e).__name__}: {e}"[:200]
+        self.drugs = M["drugs"]; self._drug_pos = {int(c): i for i, c in enumerate(M["drugs"])}; self.dpos = {int(c): i for i, c in enumerate(M["diseases"])}
         gz = lambda v: ((np.log1p(v) - np.log1p(v).mean()) / max(np.log1p(v).std(), 1e-9)).astype(np.float32)
         self.prior_nind = gz(M["drug_nind"][M["drugs"]]); self.prior_ntarget = gz(M["drug_ntarget"][M["drugs"]])
         self.sq_t = np.sqrt(np.maximum(M["drug_ntarget"][self.drugs], 1)).astype(np.float32)
@@ -163,6 +175,11 @@ class ChannelBank:
         # same KIND of protein?" - which is the classical route to an off-target hypothesis the graph has
         # not already written down, and the one that puts imatinib on KIT from ABL1.
         out["domain_share"] = tgt(self._domain(gvec) * M["idf"]) if self._domA is not None else z
+        # ---------------- direction. Absent signatures -> zeros AND support 0, never a confident zero.
+        if self.sig is not None:
+            out["sig_reverse"], out["target_direction"], out["_support"], out["_sig_how"] = self.sig.disease_channels(dis, exclude)
+        else:
+            out["sig_reverse"] = z; out["target_direction"] = z; out["_support"] = 0.0; out["_sig_how"] = "unavailable"
         return out
 
     # ---------------------------------------------------------------- protein domains
@@ -274,6 +291,11 @@ class ChannelBank:
         # the evaluation split survives into the structural channel as well.
         out["chem_similarity"] = self._chem_drug(drug, hide=hide) if self.chem is not None else z
         out["domain_share"] = dg(self._domain(t) * M["idf"]) if self._domA is not None else z
+        dpos_ = self._drug_pos.get(int(drug)) if self.sig is not None else None
+        if dpos_ is not None:
+            out["sig_reverse"], out["target_direction"], out["_support"] = self.sig.drug_channels(dpos_)
+        else:
+            out["sig_reverse"] = z; out["target_direction"] = z; out["_support"] = np.zeros(len(X), np.float32)
         return out
 
     # ---------------------------------------------------------------- molecular structure

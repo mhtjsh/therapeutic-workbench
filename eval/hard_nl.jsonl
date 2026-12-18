@@ -41,3 +41,14 @@
 {"q":"best drug for ibd from rheumatoid arthritis pathology","intent":"repurpose_for_disease","entity":"inflammatory bowel disease"}
 {"q":"which drugs from psoriasis drugs could treat crohn's disease","intent":"repurpose_for_disease"}
 {"q":"drugs for lupus from the kinase class","intent":"disease_drugs"}
+{"q": "which compound Montelukast contains as the lead molecule?", "intent": "drug_composition"}
+{"q": "what is the active ingredient of atorvastatin", "intent": "drug_composition", "entity": "atorvastatin"}
+{"q": "chemical formula of metformin", "intent": "drug_composition", "entity": "metformin"}
+{"q": "what is the salt form of omeprazole sodium", "intent": "drug_composition"}
+{"q": "what is aspirin made of", "intent": "drug_composition", "entity": "aspirin"}
+{"q": "what does Singulair contain", "intent": "drug_composition"}
+{"q": "SMILES for ibuprofen", "intent": "drug_composition", "entity": "ibuprofen"}
+{"q": "what is the parent compound of sertraline hydrochloride", "intent": "drug_composition"}
+{"q": "which molecule is the core scaffold of imatinib", "intent": "drug_composition", "entity": "imatinib"}
+{"q": "composition of paracetamol", "intent": "drug_composition", "entity": "paracetamol"}
+{"q": "what is in ibuprofen", "intent": "drug_composition", "entity": "ibuprofen"}

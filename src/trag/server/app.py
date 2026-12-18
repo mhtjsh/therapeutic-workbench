@@ -293,6 +293,22 @@ def binding_sites(gene: str):
     return out
 
 
+@app.get("/api/structure")
+def structure(gene: str):
+    """AlphaFold DB model of a target + the model's confidence at the curated contact residues (see repurpose/afdb.py)."""
+    import sys as _s; _s.path.insert(0, str(config.ROOT / "src"))
+    from repurpose.proteins import ProteinBank
+    from repurpose.afdb import structure as _afdb
+    E = engine(); r = rag()
+    if E is None: raise HTTPException(503, "composite model not fitted")
+    ge = r.linker.link(gene, ["Gene"])
+    if not ge.ok: return {"error": f"could not link '{gene}'", "alternatives": ge.alternatives}
+    gc = E.concept(ge.ids); pb = ProteinBank(E.M, verbose=False)
+    acc = pb.uni.get(int(gc))
+    if not acc: return {"ok": False, "gene": gene, "reason": "no reviewed UniProt accession for this gene"}
+    out = _afdb(acc, pb.binding_sites(gc)); out["gene"] = E.name(int(gc)); return out
+
+
 @app.get("/api/align")
 def align(a: str, b: str):
     """Needleman-Wunsch global alignment between two proteins - BLOSUM62, gap open -11 / extend -1.

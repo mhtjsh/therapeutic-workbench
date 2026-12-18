@@ -1,0 +1,285 @@
+{
+ "own": {
+  "sig_reverse": {
+   "full": {
+    "n_diseases": 184,
+    "median_auroc": 0.5121,
+    "mean_ap": 0.0105,
+    "mean_recall50": 0.0008,
+    "mean_positives": 94.3
+   },
+   "sigpool": {
+    "n_diseases": 183,
+    "median_auroc": 0.5001,
+    "mean_ap": 0.0181,
+    "mean_recall50": 0.0018,
+    "mean_positives": 41.1
+   }
+  },
+  "target_direction": {
+   "full": {
+    "n_diseases": 184,
+    "median_auroc": 0.4859,
+    "mean_ap": 0.0128,
+    "mean_recall50": 0.0073,
+    "mean_positives": 94.3
+   },
+   "sigpool": {
+    "n_diseases": 183,
+    "median_auroc": 0.5041,
+    "mean_ap": 0.0315,
+    "mean_recall50": 0.0514,
+    "mean_positives": 41.1
+   }
+  },
+  "both": {
+   "full": {
+    "n_diseases": 184,
+    "median_auroc": 0.5236,
+    "mean_ap": 0.0113,
+    "mean_recall50": 0.0027,
+    "mean_positives": 94.3
+   },
+   "sigpool": {
+    "n_diseases": 183,
+    "median_auroc": 0.5081,
+    "mean_ap": 0.0198,
+    "mean_recall50": 0.0049,
+    "mean_positives": 41.1
+   }
+  },
+  "flipped": {
+   "full": {
+    "n_diseases": 184,
+    "median_auroc": 0.4879,
+    "mean_ap": 0.0095,
+    "mean_recall50": 0.0018,
+    "mean_positives": 94.3
+   },
+   "sigpool": {
+    "n_diseases": 183,
+    "median_auroc": 0.4999,
+    "mean_ap": 0.0179,
+    "mean_recall50": 0.0034,
+    "mean_positives": 41.1
+   }
+  },
+  "wrong_disease": {
+   "full": {
+    "n_diseases": 184,
+    "median_auroc": 0.5069,
+    "mean_ap": 0.01,
+    "mean_recall50": 0.0014,
+    "mean_positives": 94.3
+   },
+   "sigpool": {
+    "n_diseases": 183,
+    "median_auroc": 0.5049,
+    "mean_ap": 0.0181,
+    "mean_recall50": 0.003,
+    "mean_positives": 41.1
+   }
+  },
+  "has_signature": {
+   "full": {
+    "n_diseases": 184,
+    "median_auroc": 0.6532,
+    "mean_ap": 0.0129,
+    "mean_recall50": 0.0,
+    "mean_positives": 94.3
+   },
+   "sigpool": {
+    "n_diseases": 183,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0181,
+    "mean_recall50": 0.0,
+    "mean_positives": 41.1
+   }
+  },
+  "random": {
+   "full": {
+    "n_diseases": 184,
+    "median_auroc": 0.4992,
+    "mean_ap": 0.0069,
+    "mean_recall50": 0.0046,
+    "mean_positives": 94.3
+   },
+   "sigpool": {
+    "n_diseases": 183,
+    "median_auroc": 0.4945,
+    "mean_ap": 0.0215,
+    "mean_recall50": 0.0211,
+    "mean_positives": 41.1
+   }
+  }
+ },
+ "imputed": {
+  "sig_reverse": {
+   "full": {
+    "n_diseases": 300,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0033,
+    "mean_recall50": 0.0001,
+    "mean_positives": 23.4
+   },
+   "sigpool": {
+    "n_diseases": 284,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0059,
+    "mean_recall50": 0.0002,
+    "mean_positives": 12.0
+   }
+  },
+  "target_direction": {
+   "full": {
+    "n_diseases": 300,
+    "median_auroc": 0.5,
+    "mean_ap": 0.003,
+    "mean_recall50": 0.0026,
+    "mean_positives": 23.4
+   },
+   "sigpool": {
+    "n_diseases": 284,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0093,
+    "mean_recall50": 0.0259,
+    "mean_positives": 12.0
+   }
+  },
+  "both": {
+   "full": {
+    "n_diseases": 300,
+    "median_auroc": 0.5,
+    "mean_ap": 0.003,
+    "mean_recall50": 0.0009,
+    "mean_positives": 23.4
+   },
+   "sigpool": {
+    "n_diseases": 284,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0063,
+    "mean_recall50": 0.0016,
+    "mean_positives": 12.0
+   }
+  },
+  "flipped": {
+   "full": {
+    "n_diseases": 300,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0025,
+    "mean_recall50": 0.0004,
+    "mean_positives": 23.4
+   },
+   "sigpool": {
+    "n_diseases": 284,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0055,
+    "mean_recall50": 0.0007,
+    "mean_positives": 12.0
+   }
+  },
+  "wrong_disease": {
+   "full": {
+    "n_diseases": 300,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0028,
+    "mean_recall50": 0.0005,
+    "mean_positives": 23.4
+   },
+   "sigpool": {
+    "n_diseases": 284,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0057,
+    "mean_recall50": 0.0008,
+    "mean_positives": 12.0
+   }
+  },
+  "has_signature": {
+   "full": {
+    "n_diseases": 300,
+    "median_auroc": 0.6886,
+    "mean_ap": 0.0038,
+    "mean_recall50": 0.0,
+    "mean_positives": 23.4
+   },
+   "sigpool": {
+    "n_diseases": 284,
+    "median_auroc": 0.5,
+    "mean_ap": 0.0053,
+    "mean_recall50": 0.0,
+    "mean_positives": 12.0
+   }
+  },
+  "random": {
+   "full": {
+    "n_diseases": 300,
+    "median_auroc": 0.4929,
+    "mean_ap": 0.002,
+    "mean_recall50": 0.0026,
+    "mean_positives": 23.4
+   },
+   "sigpool": {
+    "n_diseases": 284,
+    "median_auroc": 0.5047,
+    "mean_ap": 0.0085,
+    "mean_recall50": 0.0316,
+    "mean_positives": 12.0
+   }
+  }
+ },
+ "coverage": {
+  "sources": {
+   "lincs_drug": {
+    "sets": 10850,
+    "matched_sets": 4280,
+    "join": "drug name (normalised exact)"
+   },
+   "creeds_drug": {
+    "sets": 1809,
+    "matched_sets": 684,
+    "species": [
+     "human",
+     "mouse",
+     "rat"
+    ]
+   },
+   "creeds_disease": {
+    "sets": 1678,
+    "matched_sets": 1400,
+    "species": [
+     "human",
+     "mouse",
+     "rat"
+    ]
+   },
+   "het_lincs": {
+    "upregulates": 17276,
+    "downregulates": 19719
+   },
+   "het_geo": {
+    "disease_upregulates_gene": 6120,
+    "disease_downregulates_gene": 6017
+   }
+  },
+  "missing": [],
+  "drugs_in_pool": 14920,
+  "drugs_in_pool_with_signature": 2226,
+  "drugs_in_pool_with_signed_action": 4415,
+  "diseases_with_signature": 244,
+  "diseases_with_signature_non_measurement": 244,
+  "drug_gene_cells": 1184159,
+  "disease_gene_cells": 247127,
+  "action_cells": 11693,
+  "provenance_drug": {
+   "lincs": 2140,
+   "creeds_drug": 104,
+   "het_lincs": 745
+  },
+  "provenance_disease": {
+   "creeds_disease": 232,
+   "het_geo": 40
+  }
+ },
+ "n_sig_diseases": 243,
+ "seed": 0
+}

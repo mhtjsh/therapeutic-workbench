@@ -331,6 +331,23 @@ reg(Template(
     lambda e, pd: {"ids": e["a"].ids[:3], "ids2": e["b"].ids[:3]}, limit=3))
 
 reg(Template(
+    "drug_composition", "What a drug is made of: its lead/parent (active) molecule vs salt or formulation form, chemical formula, structure (SMILES), key functional groups, brand names",
+    {"drug": ["Drug"]},
+    """MATCH (d:Drug) WHERE d.id IN $ids
+       OPTIONAL MATCH (d)-[r:DRUG_GENE]->(g:Gene) WHERE r.relation IN $rels
+       WITH d, collect(DISTINCT g.name + ' (' + r.relation + ')')[0..8] AS targets
+       RETURN d.id AS id, d.name AS name, d.canonical_smiles AS smiles, d.cd_formula AS formula, d.cd_mol_weight AS mw,
+              d.trade_names AS trade, d.chemical_abstracts_service_number AS cas, d.type AS dtype,
+              d.is_approved AS approved, d.year_of_first_approval AS year, targets
+       ORDER BY size(d.name) LIMIT $limit""",
+    lambda r: f"{r['name']} ({r['id']}): " + "; ".join(x for x in [
+        f"formula {r['formula']}" if r.get('formula') else "", f"MW {r['mw']}" if r.get('mw') else "",
+        f"SMILES {r['smiles']}" if r.get('smiles') else "no structure recorded",
+        f"brand names: {_uniq(r['trade'],4)}" if r.get('trade') else "", f"CAS {r['cas']}" if r.get('cas') else "",
+        f"acts on: {', '.join(r['targets'])}" if r.get('targets') else ""] if x),
+    lambda e, pd: {"ids": ids(e, "drug"), "rels": pd}))
+
+reg(Template(
     "entity_info", "Description / basic facts about a drug, gene, disease, pathway or phenotype",
     {"a": []},
     """MATCH (n) WHERE n.id IN $ids

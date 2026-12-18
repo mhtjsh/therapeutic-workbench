@@ -100,6 +100,9 @@ class RAG:
             params["cls"] = (res.extra.get("nlu") or {}).get("target_class") or ""
         res.cypher = " ".join(t.cypher.split()); res.params = {k: (v if not isinstance(v, list) or len(v) < 12 else v[:12] + ["…"]) for k, v in params.items()}
         rows = self.graph.run(t.cypher, params)
+        if intent == "drug_composition" and rows:
+            from .composition import compose, describe
+            comp = compose(rows, self.graph); res.extra["composition"] = comp; res.extra["composition_text"] = describe(comp)
         if intent in ("repurpose_for_disease", "repurpose_for_drug"):
             try: rows = self._composite(intent, ents, rows, res) if intent == "repurpose_for_disease" else self._blend(intent, ents, rows)
             except Exception as e: res.warnings.append(f"txgnn blend skipped: {str(e)[:120]}")
@@ -317,6 +320,11 @@ class RAG:
                             + ") were curated for a narrower condition and are not evidence for the parent disease.")
             if conf:
                 body.append("Conflicting records - indicated and contraindicated for the same disease: " + ", ".join(conf) + ".")
+        elif I == "drug_composition":
+            txt = x.get("composition_text") or []
+            head = txt[0] if txt else f"{ent}: structure recorded in the graph."
+            body = txt[1:] + ["Derived by RDKit from the graph's own SMILES (desalted, neutralised, grouped by InChIKey skeleton); "
+                              "excipients are not in the graph."]
         elif I == "drug_targets":
             items = names(r"--> gene ([A-Z0-9\-]+)")
             head = f"{ent} acts on {n} target(s) in the graph."
