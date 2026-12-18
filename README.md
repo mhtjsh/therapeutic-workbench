@@ -2,41 +2,71 @@
 
 # Therapeutic Workbench
 
-**A research workbench for drug repurposing, where every probability is calibrated and every candidate is checked against physics.**
+### A drug-repurposing system built to be *argued with*
 
-Ask in plain language. Get a ranking of all 14,920 drugs, the graph evidence behind each one, a probability that
-means what it says, and a physical-chemistry verdict that is allowed to disagree.
+It ranks all 14,920 drugs for a disease from five merged knowledge graphs, attaches a calibrated probability and a conformal set to every candidate, then checks each molecule against physical chemistry that is allowed to disagree.
 
-[Quick start](#quick-start) · [The two cornerstones](#the-two-cornerstones) · [Results](#results) · [Knowledge graphs](#knowledge-graph-layers) · [80/10/10 split](#the-80--10--10-split) · [Technical report](docs/TECHNICAL_REPORT.md)
-
-<img src="docs/img/landing-light.png" alt="Therapeutic Workbench landing page: ask a question in plain language" width="900">
+[**Project page**](https://mhtjsh.github.io/therapeutic-rag/) &nbsp;·&nbsp; [Quick start](#quick-start) &nbsp;·&nbsp; [Results](#results) &nbsp;·&nbsp; [80/10/10 split](#the-80--10--10-split) &nbsp;·&nbsp; [Licences](DATA_LICENSES.md)
 
 </div>
 
-> Candidates are **computational hypotheses**, never clinical advice. A calibrated probability here means
-> "this pair resembles a true indication", not "this drug will work in patients".
+| 166 of 14,920 | 9.30% vs 9.29% | AUROC 0.496 |
+|---|---|---|
+| Median rank of a true indication for diseases the network never saw (80/10/10 split). Ranking by popularity alone gives 550. | Predicted and observed hit rate among the top 1% of pairs, on held-out diseases. | Approved versus failed trials, which is chance. The ranking measures trial-worthiness, not efficacy. |
 
----
+> Candidates are computational hypotheses, never clinical advice. This README states where the system fails as well as where it works.
 
-## The whole system in one figure
+## One question: what could be repurposed for inflammatory bowel disease?
 
-<p align="center"><img src="docs/img/figure1-system.svg" alt="Figure 1: question, evidence layers, retrieval, repurposing engine, the two cornerstones, decision" width="100%"></p>
+<p align="center"><img src="docs/img/workbench-rich.png" alt="Workbench after one query on inflammatory bowel disease" width="100%"></p>
 
-<p align="center"><img src="docs/img/system-3d.png" alt="The system as a 3D force graph" width="70%"></p>
-<sub>The same system as a 3D force graph (orbit it interactively on the <a href="https://mhtjsh.github.io/therapeutic-rag/#graph3d">project page</a>).</sub>
+The 42 drugs already indicated are removed and the rest ranked. How to read the screen:
 
-<sub><b>Figure 1.</b> A question is resolved against independent knowledge graphs by typed, read-only queries and scored by 17 evidence
-channels. The two cornerstones come after: calibrated uncertainty (isotonic, conformal, confounder screens, diffuse-ranking
-discount), then nine physical checks that may disagree with the ranker. The output is a decision with its provenance.
-Regenerate with <code>scripts/47_make_figures.py</code>.</sub>
+1. **Left column.** Each row has a calibrated probability (P) and one after confounder penalties (ADJ). Where they differ, a flag explains why.
+2. **Centre.** The pink path is the claim "ustekinumab, IBD", traced through 2 genes, 2 pathways, 2 processes and 3 similar diseases.
+3. **Right.** Two flags cut ustekinumab's probability by 55%, from 37.8% to 17.0%: colitis and Crohn's disease already list the drug (ontology leak), and only one source graph records its targets.
 
-## See it work
+## What the penalties do to a ranking
 
-<p align="center"><img src="docs/img/workbench-rich.png" alt="Workbench on inflammatory bowel disease: candidates with flags, a 121-node knowledge subgraph with a traced claim, confounders and evidence channels" width="100%"></p>
+<p align="center"><img src="docs/img/penalty-graph.png" alt="Top 8 candidates drawn with height as probability, hollow sphere before penalties, solid after" width="100%"></p>
 
-<sub>Ranking drugs for inflammatory bowel disease. Left: candidates with calibrated P and flags. Centre: a 121-node, 158-edge
-subgraph with the selected claim traced through genes, pathways and similar diseases in pink. Right: the confounders that cut
-ustekinumab's probability from 37.8% to 17.0% (an ontology leak and a single-source claim), and the evidence channels that built it.</sub>
+Height is probability. The hollow sphere is the probability before the confounder tests, the solid sphere is after, and the red line is what was removed. Teal spheres on the floor are disease genes that a drug targets, so drugs sharing a gene sit together. The interactive version, where you click a drug for its numbers, is on the [project page](https://mhtjsh.github.io/therapeutic-rag/#graph3d).
+
+Ustekinumab, guselkumab and risankizumab all link to IL12B and IL23A, the IL-23 pathway, and hold 3 of the 8 slots. Each loses 55% (0.378 to 0.170) because a parent disease already lists them. Etanercept (0.365 raw, 0.246 adjusted) ends up first. Only aspirin, 1 of the 8, can be scored by the small-molecule physics tools; the other seven are biologics and are marked not assessable.
+
+## The four screens
+
+| screen | question it answers | number to look at |
+|---|---|---|
+| Answer | Which drugs, in plain language? | 12 hypotheses for Alzheimer disease, metformin first at 38% |
+| Workbench | Why this drug, from which evidence? | Melatonin: dis_transfer is the strongest channel at 2.7, then txgnn at 2.0 |
+| Uncertainty tiles | Is the ranking discriminating at all? | 152 of 200 candidates share the probability mass, entropy 0.967, so every number is discounted |
+| Physics | Can the molecule do the job? | Melatonin scores 0.78 and the tools partly disagree (disagreement 0.31) |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/answer-light.png" alt="Answer view"></td>
+<td width="50%"><img src="docs/img/physics-top-light.png" alt="Uncertainty tiles and physics table"></td>
+</tr>
+<tr>
+<td><sub>Answer: ranked hypotheses with calibrated probabilities.</sub></td>
+<td><sub>Uncertainty tiles: nucleus 152 of 200, entropy 0.967.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/physics-detail-light.png" alt="Physics tool scores for melatonin"></td>
+<td><img src="docs/img/physics-detail2-light.png" alt="Per-tool verdicts with limits"></td>
+</tr>
+<tr>
+<td><sub>Physics: each tool scored separately, never averaged.</sub></td>
+<td><sub>Each tool prints its measured accuracy and what it cannot see.</sub></td>
+</tr>
+</table>
+
+## The system in one figure
+
+<p align="center"><img src="docs/img/figure1-system.svg" alt="Figure 1: system from question to decision" width="100%"></p>
+
+<sub><b>Figure 1.</b> Retrieval uses 26 fixed read-only Cypher templates, so the language model never writes a query. Seventeen evidence channels feed a 24-feature model; calibration, conformal sets and 8 confounder tests follow; then 9 physics tools; then a decision with the graph edges behind each claim. Regenerate with <code>scripts/47_make_figures.py</code>.</sub>
 
 ---
 
