@@ -1,0 +1,230 @@
+{
+ "coverage": {
+  "pool": 14920,
+  "with_structure": 10112,
+  "fraction": 0.6777479892761394,
+  "biologics_without_structure": 1959
+ },
+ "families": {
+  "statins (HMG-CoA reductase)": {
+   "n": 8,
+   "median": 0.5620657205581665,
+   "worst": {
+    "atorvastatin": 0.403
+   },
+   "missing": [],
+   "per_member": {
+    "atorvastatin": 0.403,
+    "simvastatin": 0.742,
+    "lovastatin": 0.742,
+    "pravastatin": 0.547,
+    "fluvastatin": 0.536,
+    "rosuvastatin": 0.577,
+    "pitavastatin": 0.536,
+    "cerivastatin": 0.577
+   }
+  },
+  "proton pump inhibitors": {
+   "n": 6,
+   "median": 0.719298243522644,
+   "worst": {
+    "pantoprazole": 0.554
+   },
+   "missing": [],
+   "per_member": {
+    "omeprazole": 1.0,
+    "esomeprazole": 1.0,
+    "lansoprazole": 0.719,
+    "pantoprazole": 0.554,
+    "rabeprazole": 0.719,
+    "tenatoprazole": 0.667
+   }
+  },
+  "H2 antagonists": {
+   "n": 4,
+   "median": 0.42855462431907654,
+   "worst": {
+    "cimetidine": 0.179
+   },
+   "missing": [],
+   "per_member": {
+    "cimetidine": 0.179,
+    "ranitidine": 0.593,
+    "famotidine": 0.264,
+    "nizatidine": 0.593
+   }
+  },
+  "beta blockers": {
+   "n": 7,
+   "median": 0.6222222447395325,
+   "worst": {
+    "nadolol": 0.387
+   },
+   "missing": [],
+   "per_member": {
+    "propranolol": 0.644,
+    "atenolol": 0.622,
+    "metoprolol": 0.622,
+    "bisoprolol": 0.617,
+    "nadolol": 0.387,
+    "timolol": 0.387,
+    "pindolol": 0.644
+   }
+  },
+  "benzodiazepines": {
+   "n": 6,
+   "median": 0.7291666865348816,
+   "worst": {
+    "diazepam": 0.592
+   },
+   "missing": [],
+   "per_member": {
+    "diazepam": 0.592,
+    "lorazepam": 0.75,
+    "oxazepam": 0.75,
+    "temazepam": 0.592,
+    "clonazepam": 0.729,
+    "nitrazepam": 0.729
+   }
+  },
+  "tetracyclines": {
+   "n": 4,
+   "median": 0.6716417670249939,
+   "worst": {
+    "minocycline": 0.592
+   },
+   "missing": [],
+   "per_member": {
+    "tetracycline": 0.672,
+    "doxycycline": 0.672,
+    "minocycline": 0.592,
+    "oxytetracycline": 0.672
+   }
+  },
+  "aminoglycosides": {
+   "n": 4,
+   "median": 0.71647509932518,
+   "worst": {
+    "gentamicin": 0.292
+   },
+   "missing": [
+    "neomycin"
+   ],
+   "per_member": {
+    "gentamicin": 0.292,
+    "tobramycin": 0.778,
+    "amikacin": 0.655,
+    "kanamycin": 0.778
+   }
+  },
+  "fluoroquinolones": {
+   "n": 5,
+   "median": 0.6727272868156433,
+   "worst": {
+    "moxifloxacin": 0.432
+   },
+   "missing": [],
+   "per_member": {
+    "ciprofloxacin": 0.673,
+    "levofloxacin": 1.0,
+    "moxifloxacin": 0.432,
+    "ofloxacin": 1.0,
+    "norfloxacin": 0.673
+   }
+  }
+ },
+ "salts": [
+  {
+   "a": "donepezil",
+   "b": "donepezil hydrochloride",
+   "tanimoto": 1.0,
+   "pass": true
+  },
+  {
+   "a": "atorvastatin",
+   "b": "atorvastatin calcium",
+   "tanimoto": 1.0,
+   "pass": true
+  },
+  {
+   "a": "omeprazole",
+   "b": "omeprazole sodium",
+   "tanimoto": 1.0,
+   "pass": true
+  },
+  {
+   "a": "metformin",
+   "b": "metformin hydrochloride",
+   "tanimoto": 1.0,
+   "pass": true
+  },
+  {
+   "a": "sertraline",
+   "b": "sertraline hydrochloride",
+   "tanimoto": 1.0,
+   "pass": true
+  }
+ ],
+ "unrelated": [
+  {
+   "a": "metformin",
+   "b": "insulin glargine",
+   "not_comparable": "insulin glargine"
+  },
+  {
+   "a": "aspirin",
+   "b": "adalimumab",
+   "not_comparable": "adalimumab"
+  },
+  {
+   "a": "lithium carbonate",
+   "b": "quetiapine",
+   "tanimoto": 0.02,
+   "pass": true
+  },
+  {
+   "a": "warfarin",
+   "b": "heparin",
+   "not_comparable": "heparin"
+  }
+ ],
+ "misses": {
+  "H2 antagonists": [
+   {
+    "cimetidine": 0.179
+   },
+   {
+    "famotidine": 0.264
+   }
+  ],
+  "aminoglycosides": [
+   {
+    "gentamicin": 0.292
+   }
+  ]
+ },
+ "summary": {
+  "family_members": [
+   41,
+   44
+  ],
+  "salt_pairs": [
+   5,
+   5
+  ],
+  "unrelated_pairs": [
+   1,
+   1
+  ],
+  "overall": [
+   47,
+   50
+  ]
+ },
+ "limits": [
+  "thresholds chosen in-sample on these classes",
+  "2D fingerprints are blind to stereochemistry (thalidomide enantiomers score 1.000)",
+  "predicts shared target far better than shared indication",
+  "undefined for the 1,959 biologics with no SMILES"
+ ]
+}

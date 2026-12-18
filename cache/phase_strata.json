@@ -1,0 +1,30 @@
+{
+ "any": {
+  "n_diseases": 200,
+  "mean_positives": 33.905,
+  "mean_ap": 0.27103388173084314,
+  "r50": 0.5036665058074611,
+  "median_rank": 55.0
+ },
+ "phase>=3": {
+  "n_diseases": 150,
+  "mean_positives": 14.386666666666667,
+  "mean_ap": 0.3139312946400767,
+  "r50": 0.6012284919345103,
+  "median_rank": 38.0
+ },
+ "phase 4": {
+  "n_diseases": 83,
+  "mean_positives": 10.409638554216867,
+  "mean_ap": 0.2946295229785492,
+  "r50": 0.6273242715232585,
+  "median_rank": 30.0
+ },
+ "label": {
+  "n_diseases": 77,
+  "mean_positives": 7.415584415584416,
+  "mean_ap": 0.3169880937243238,
+  "r50": 0.6648754863575341,
+  "median_rank": 28.5
+ }
+}

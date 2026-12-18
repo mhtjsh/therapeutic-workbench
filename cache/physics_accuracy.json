@@ -1,0 +1,94 @@
+{
+  "ionization": {
+    "task": "passive BBB penetration, HELD OUT on 6586 B3DB compounds (MW<=500) and 2039 TDC bbb_martins compounds",
+    "correct": 4550,
+    "n": 6586,
+    "heldout_tdc": {
+      "n": 2039,
+      "n_pos": 1560,
+      "n_neg": 479,
+      "unparseable": 0,
+      "accuracy": 0.7474,
+      "balanced_accuracy": 0.772,
+      "sensitivity": 0.7256,
+      "specificity": 0.8184,
+      "auroc": 0.8111,
+      "confusion": {
+        "tp": 1132,
+        "fp": 87,
+        "fn": 428,
+        "tn": 392
+      },
+      "task": "SAME TASK - blood-brain-barrier penetration, the public leaderboard split",
+      "note": "Compare with the B3DB run (scripts/39): balanced 0.712, AUROC 0.766. Two independent held-out sets agreeing is worth more than either alone. Published models on this split reach AUC-ROC 0.85-0.91; Lantern Pharma report 0.94 accuracy."
+    },
+    "weight": 0.7421,
+    "basis": "held out on B3DB: balanced 0.712, AUROC 0.766; and on TDC bbb_martins: balanced 0.772, AUROC 0.811 -> weight is the mean of the same-task held-out estimates",
+    "in_sample_31_drugs": {
+      "correct": 30,
+      "n": 31,
+      "misses": {
+        "domperidone": "physicochemistry consistent with passive CNS exposure"
+      }
+    },
+    "note": "The 30/31 figure this tool used to quote was in-sample TWICE - the 31 drugs were hand-picked and the CNS-MPO cutoff was chosen on them. Held out on 7,805 B3DB compounds the same unmodified rule gets roughly 0.69 accuracy / 0.79 AUROC. Published ML models reach AUC-ROC 0.849-0.905 and Lantern Pharma report 0.94 accuracy on the TDC split. This tool models PASSIVE DIFFUSION only - it is blind to carrier- and receptor-mediated transport, adsorptive transcytosis (peptides), efflux, and a disrupted barrier."
+  },
+  "descriptors": {
+    "task": "oral druglikeness",
+    "correct": 5,
+    "n": 6,
+    "weight": 0.5395,
+    "basis": "5/6 in-sample; on TDC oral bioavailability the binary verdict is near-vacuous (sensitivity 0.998, specificity 0.081 on 640 compounds) - it calls almost everything drug-like, so it carries almost no discriminative information. Continuous score AUROC 0.679.",
+    "heldout_bioavailability": {
+      "n": 640,
+      "accuracy": 0.7859,
+      "balanced_accuracy": 0.5395,
+      "sensitivity": 0.998,
+      "specificity": 0.0811,
+      "auroc": 0.6789
+    },
+    "note": "The rule sets are empirical heuristics for ORAL small molecules; permeability and first-pass metabolism are in the bioavailability label and are not in the rules. The standing in-sample miss is cyclosporine A."
+  },
+  "herg": {
+    "task": "clinical QT / torsades liability (the tool's own task)",
+    "correct": 27,
+    "n": 29,
+    "misses": {
+      "atenolol": "risk 0.5 predicted flag, truth no signal",
+      "metoprolol": "risk 0.5 predicted flag, truth no signal"
+    },
+    "weight": 0.6281,
+    "basis": "27/29 on clinical QT is IN-SAMPLE on 29 drugs; the only held-out evidence is a RELATED task - TDC in-vitro hERG blockade - at balanced 0.628 / AUROC 0.673 on 655 compounds and AUROC 0.708 on 13,445. The weight follows the held-out evidence, not the in-sample figure.",
+    "heldout_invitro": {
+      "n": 655,
+      "accuracy": 0.571,
+      "balanced_accuracy": 0.6281,
+      "sensitivity": 0.4767,
+      "specificity": 0.7794,
+      "auroc": 0.6728
+    },
+    "note": "IN-VITRO blockade and CLINICAL torsades are different questions and the tool deliberately targets the second - fexofenadine blocks the channel and does not prolong QT. But on a general chemical library the 0.5 threshold flags most compounds (specificity 0.285 on 13,445), so the threshold is tuned to marketed drugs and should not be trusted outside that population."
+  },
+  "clearance": {
+    "task": "primary elimination route (renal vs hepatic)",
+    "correct": 22,
+    "n": 22,
+    "misses": {},
+    "weights_vote": false,
+    "note": "ECCS needs a MEASURED permeability; logD(7.4) and TPSA stand in for it, which is the weakest link. Mixed-route drugs are excluded from the set rather than forced into a binary."
+  },
+  "toxicophore": {
+    "task": "detects the structural alert it names",
+    "correct": 13,
+    "n": 13,
+    "misses": {},
+    "weights_vote": false,
+    "note": "this measures the INSTRUMENT, not a toxicity prediction. The catalogues (PAINS, Brenk, NIH) were never built as toxicity classifiers and are not scored as if they were. Many approved drugs match an alert and are used anyway - paracetamol carries the anilide alert that explains its own hepatotoxicity."
+  },
+  "_adjudication": {
+    "partly": 0.2638,
+    "conflict": 0.3322,
+    "basis": "75th/90th percentile of the weighted-SD spread over 532 real candidates across 7 diseases",
+    "n": 532
+  }
+}

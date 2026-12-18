@@ -1,0 +1,180 @@
+{
+ "famous": [
+  {
+   "drug": "THALIDOMIDE",
+   "disease": "multiple myeloma",
+   "story": "sedative withdrawn for teratogenicity, now a myeloma standard",
+   "recorded_in_graph": true,
+   "rank": 4,
+   "of": 14920,
+   "percentile": 0.9997989141363363,
+   "probability": 0.3772357211375532
+  },
+  {
+   "drug": "SILDENAFIL",
+   "disease": "pulmonary hypertension",
+   "story": "angina trial, noticed in the volunteers",
+   "recorded_in_graph": true,
+   "rank": 2,
+   "of": 14920,
+   "percentile": 0.9999329713787788,
+   "probability": 0.3781127129750983
+  },
+  {
+   "drug": "MINOXIDIL",
+   "disease": "alopecia",
+   "story": "antihypertensive; hair growth was the side effect",
+   "recorded_in_graph": true,
+   "rank": 14,
+   "of": 14920,
+   "percentile": 0.9991286279241236,
+   "probability": 0.23540419300179438
+  },
+  {
+   "drug": "METFORMIN",
+   "disease": "polycystic ovary syndrome",
+   "story": "antidiabetic, now first-line for PCOS anovulation",
+   "recorded_in_graph": true,
+   "rank": 1,
+   "of": 14920,
+   "percentile": 1.0,
+   "probability": 0.3781127129750983
+  },
+  {
+   "drug": "ASPIRIN",
+   "disease": "myocardial infarction",
+   "story": "analgesic, then antiplatelet prophylaxis",
+   "recorded_in_graph": true,
+   "rank": 23,
+   "of": 14920,
+   "percentile": 0.9985253703331323,
+   "probability": 0.19002330888686575
+  },
+  {
+   "drug": "RALOXIFENE",
+   "disease": "breast cancer",
+   "story": "osteoporosis drug, then chemoprevention",
+   "recorded_in_graph": true,
+   "rank": 500,
+   "of": 14920,
+   "percentile": 0.9665527180105905,
+   "probability": 0.01793366640442119
+  },
+  {
+   "drug": "ZIDOVUDINE",
+   "disease": "HIV infection",
+   "story": "failed anticancer, became the first antiretroviral",
+   "recorded_in_graph": true,
+   "rank": 56,
+   "of": 14920,
+   "percentile": 0.9963134258328307,
+   "probability": 0.11661322314215487
+  },
+  {
+   "drug": "DULOXETINE",
+   "disease": "fibromyalgia",
+   "story": "antidepressant, then a pain indication",
+   "recorded_in_graph": true,
+   "rank": 6,
+   "of": 14920,
+   "percentile": 0.9996648568938937,
+   "probability": 0.34709946845752
+  },
+  {
+   "drug": "RITUXIMAB",
+   "disease": "rheumatoid arthritis",
+   "story": "lymphoma antibody, then autoimmunity",
+   "recorded_in_graph": true,
+   "rank": 5,
+   "of": 14920,
+   "percentile": 0.9997318855151149,
+   "probability": 0.3591539695295253
+  },
+  {
+   "drug": "TOFACITINIB",
+   "disease": "ulcerative colitis",
+   "story": "JAK inhibitor from rheumatoid arthritis",
+   "recorded_in_graph": true,
+   "rank": 12,
+   "of": 14920,
+   "percentile": 0.9992626851665661,
+   "probability": 0.2687452114894256
+  },
+  {
+   "drug": "NALTREXONE",
+   "disease": "alcohol dependence",
+   "story": "opioid antagonist, then alcohol use disorder",
+   "recorded_in_graph": true,
+   "rank": 10,
+   "of": 14920,
+   "percentile": 0.9993967424090087,
+   "probability": 0.28682696309745354
+  },
+  {
+   "drug": "COLCHICINE",
+   "disease": "coronary artery disease",
+   "story": "gout drug, then cardiovascular inflammation",
+   "recorded_in_graph": true,
+   "rank": 306,
+   "of": 14920,
+   "percentile": 0.9795562705275153,
+   "probability": 0.03012600307744517
+  },
+  {
+   "drug": "DEXAMETHASONE",
+   "disease": "COVID-19",
+   "story": "old corticosteroid, the first drug to cut COVID mortality",
+   "recorded_in_graph": true,
+   "rank": 55,
+   "of": 14920,
+   "percentile": 0.9963804544540519,
+   "probability": 0.11526927679821632
+  },
+  {
+   "drug": "AMANTADINE",
+   "disease": "Parkinson disease",
+   "story": "antiviral, then parkinsonism",
+   "recorded_in_graph": true,
+   "rank": 6,
+   "of": 14920,
+   "percentile": 0.9996648568938937,
+   "probability": 0.3781127129750983
+  },
+  {
+   "drug": "CELECOXIB",
+   "disease": "familial adenomatous polyposis",
+   "story": "COX-2 analgesic, then polyp reduction",
+   "recorded_in_graph": true,
+   "rank": 2,
+   "of": 14920,
+   "percentile": 0.9999329713787788,
+   "probability": 0.3781127129750983
+  }
+ ],
+ "unresolved": [
+  {
+   "drug": "BUPROPION",
+   "disease": "tobacco use disorder",
+   "missing": "disease"
+  }
+ ],
+ "famous_summary": {
+  "n": 15,
+  "median_rank": 10,
+  "in_top_50": 11,
+  "in_top_200": 13,
+  "in_top_1000": 15
+ },
+ "repodb_approved": {
+  "n": 3139,
+  "median_rank": 43,
+  "in_top_50": 0.5390251672507168,
+  "in_top_200": 0.8018477222045237,
+  "in_top_1000": 0.9678241478177764,
+  "quartiles": [
+   11,
+   43,
+   151
+  ]
+ }
+}

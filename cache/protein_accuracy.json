@@ -1,0 +1,466 @@
+{
+ "coverage": {
+  "sequences": 19409,
+  "drug_targets": 3313,
+  "drug_targets_with_sequence": 3284,
+  "disease_genes": 12696,
+  "disease_genes_with_sequence": 12470,
+  "with_pfam": 18885,
+  "with_peptide_features": 160
+ },
+ "cases": [
+  {
+   "query": "ABL1",
+   "why": "imatinib was developed against BCR-ABL and is used for GIST through KIT - the canonical repurposing that homology predicts and a curated indication edge does not",
+   "related": [
+    {
+     "other": "KIT",
+     "identity": 0.317,
+     "score": 389.0,
+     "coverage": 0.533,
+     "shared_pfam": [
+      "PF07714"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "PDGFRA",
+     "identity": 0.289,
+     "score": 333.0,
+     "coverage": 0.537,
+     "shared_pfam": [
+      "PF07714"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "PDGFRB",
+     "identity": 0.297,
+     "score": 347.0,
+     "coverage": 0.524,
+     "shared_pfam": [
+      "PF07714"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "SRC",
+     "identity": 0.426,
+     "score": 918.0,
+     "coverage": 0.916,
+     "shared_pfam": [
+      "PF00017",
+      "PF00018",
+      "PF07714"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "LCK",
+     "identity": 0.421,
+     "score": 904.0,
+     "coverage": 0.967,
+     "shared_pfam": [
+      "PF00017",
+      "PF00018",
+      "PF07714"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ],
+   "unrelated": [
+    {
+     "other": "ALB",
+     "identity": 0.344,
+     "score": 21.0,
+     "coverage": 0.053,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "INS",
+     "identity": 0.267,
+     "score": 6.0,
+     "coverage": 0.273,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "TTR",
+     "identity": 0.342,
+     "score": 12.0,
+     "coverage": 0.259,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ]
+  },
+  {
+   "query": "PTGS1",
+   "why": "COX-1 vs COX-2 selectivity is the entire safety story of the NSAIDs",
+   "related": [
+    {
+     "other": "PTGS2",
+     "identity": 0.617,
+     "score": 2023.0,
+     "coverage": 0.977,
+     "shared_pfam": [
+      "PF03098"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ],
+   "unrelated": [
+    {
+     "other": "ALB",
+     "identity": 0.286,
+     "score": 3.0,
+     "coverage": 0.012,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "HBB",
+     "identity": 0.25,
+     "score": 3.0,
+     "coverage": 0.027,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ]
+  },
+  {
+   "query": "ADRB1",
+   "why": "beta-blocker cardioselectivity, and the bronchospasm that follows when it is lost",
+   "related": [
+    {
+     "other": "ADRB2",
+     "identity": 0.534,
+     "score": 987.0,
+     "coverage": 0.983,
+     "shared_pfam": [
+      "PF00001"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "ADRB3",
+     "identity": 0.573,
+     "score": 961.0,
+     "coverage": 0.975,
+     "shared_pfam": [
+      "PF00001"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "ADRA1A",
+     "identity": 0.358,
+     "score": 519.0,
+     "coverage": 0.856,
+     "shared_pfam": [
+      "PF00001"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ],
+   "unrelated": [
+    {
+     "other": "ALB",
+     "identity": 0.3,
+     "score": 11.0,
+     "coverage": 0.021,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "CFTR",
+     "identity": 0.167,
+     "score": 3.0,
+     "coverage": 0.013,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ]
+  },
+  {
+   "query": "EGFR",
+   "why": "the HER family - one inhibitor, four receptors, different cancers",
+   "related": [
+    {
+     "other": "ERBB2",
+     "identity": 0.531,
+     "score": 3105.0,
+     "coverage": 0.981,
+     "shared_pfam": [
+      "PF00757",
+      "PF01030",
+      "PF07714",
+      "PF14843",
+      "PF21314"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "ERBB3",
+     "identity": 0.44,
+     "score": 2529.0,
+     "coverage": 0.985,
+     "shared_pfam": [
+      "PF00757",
+      "PF01030",
+      "PF07714",
+      "PF14843"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "ERBB4",
+     "identity": 0.546,
+     "score": 3279.0,
+     "coverage": 0.989,
+     "shared_pfam": [
+      "PF00757",
+      "PF01030",
+      "PF07714",
+      "PF14843",
+      "PF21314"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ],
+   "unrelated": [
+    {
+     "other": "ALB",
+     "identity": 0.224,
+     "score": 8.0,
+     "coverage": 0.08,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "F2",
+     "identity": 0.167,
+     "score": 1.0,
+     "coverage": 0.01,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ]
+  },
+  {
+   "query": "CYP3A4",
+   "why": "the metabolic-interaction family that decides whether two drugs can be co-prescribed",
+   "related": [
+    {
+     "other": "CYP3A5",
+     "identity": 0.843,
+     "score": 2241.0,
+     "coverage": 1.0,
+     "shared_pfam": [
+      "PF00067"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "CYP3A7",
+     "identity": 0.885,
+     "score": 2332.0,
+     "coverage": 1.0,
+     "shared_pfam": [
+      "PF00067"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "CYP2D6",
+     "identity": 0.264,
+     "score": 263.0,
+     "coverage": 0.93,
+     "shared_pfam": [
+      "PF00067"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ],
+   "unrelated": [
+    {
+     "other": "ALB",
+     "identity": 0.333,
+     "score": 6.0,
+     "coverage": 0.006,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "TP53",
+     "identity": 0.136,
+     "score": 5.0,
+     "coverage": 0.056,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ]
+  },
+  {
+   "query": "HDAC1",
+   "why": "class-I HDACs: a single inhibitor hits the class, which is why the toxicity is shared",
+   "related": [
+    {
+     "other": "HDAC2",
+     "identity": 0.865,
+     "score": 2249.0,
+     "coverage": 0.998,
+     "shared_pfam": [
+      "PF00850"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "HDAC3",
+     "identity": 0.589,
+     "score": 1417.0,
+     "coverage": 0.988,
+     "shared_pfam": [
+      "PF00850"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "HDAC8",
+     "identity": 0.409,
+     "score": 804.0,
+     "coverage": 0.979,
+     "shared_pfam": [
+      "PF00850"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ],
+   "unrelated": [
+    {
+     "other": "ALB",
+     "identity": 0.2,
+     "score": 4.0,
+     "coverage": 0.021,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "APOE",
+     "identity": 0.205,
+     "score": 6.0,
+     "coverage": 0.246,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ]
+  },
+  {
+   "query": "MAOA",
+   "why": "MAO-A vs MAO-B is the difference between an antidepressant and a Parkinson's drug",
+   "related": [
+    {
+     "other": "MAOB",
+     "identity": 0.726,
+     "score": 2060.0,
+     "coverage": 0.996,
+     "shared_pfam": [
+      "PF01593"
+     ],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ],
+   "unrelated": [
+    {
+     "other": "ALB",
+     "identity": 0.154,
+     "score": 4.0,
+     "coverage": 0.049,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    },
+    {
+     "other": "GFAP",
+     "identity": 0.213,
+     "score": 11.0,
+     "coverage": 0.141,
+     "shared_pfam": [],
+     "score_pass": true,
+     "domain_pass": true
+    }
+   ]
+  }
+ ],
+ "domain": {},
+ "summary": {
+  "related_by_score": [
+   19,
+   19
+  ],
+  "unrelated_by_score": [
+   15,
+   15
+  ],
+  "by_shared_domain": [
+   34,
+   34
+  ],
+  "score_threshold": 150.0,
+  "identity_threshold": 0.25
+ },
+ "identity_trap": {
+  "ABL1_vs_KIT": {
+   "identity": 0.317,
+   "score": 389.0,
+   "shared_pfam": [
+    "PF07714"
+   ]
+  },
+  "ABL1_vs_ALB": {
+   "identity": 0.344,
+   "score": 21.0,
+   "shared_pfam": []
+  },
+  "lesson": "percent identity ranks the unrelated pair higher; score and shared domain do not"
+ },
+ "limits": [
+  "global sequence identity is a poor proxy for a shared BINDING SITE - two kinases 30% identical can share an ATP pocket, two proteins 60% identical can bind nothing in common",
+  "a shared Pfam domain means shared fold, not shared ligand: every tyrosine kinase carries PF07714",
+  "reviewed human proteome only - isoforms, unreviewed entries and non-human targets are absent",
+  "thresholds were chosen on these cases, so this is in-sample"
+ ]
+}

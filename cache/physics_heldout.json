@@ -1,0 +1,81 @@
+{
+ "source": "Therapeutic Data Commons benchmark sets",
+ "sets": {
+  "ionization__bbb_martins": {
+   "n": 2039,
+   "n_pos": 1560,
+   "n_neg": 479,
+   "unparseable": 0,
+   "accuracy": 0.7474,
+   "balanced_accuracy": 0.772,
+   "sensitivity": 0.7256,
+   "specificity": 0.8184,
+   "auroc": 0.8111,
+   "confusion": {
+    "tp": 1132,
+    "fp": 87,
+    "fn": 428,
+    "tn": 392
+   },
+   "task": "SAME TASK - blood-brain-barrier penetration, the public leaderboard split",
+   "note": "Compare with the B3DB run (scripts/39): balanced 0.712, AUROC 0.766. Two independent held-out sets agreeing is worth more than either alone. Published models on this split reach AUC-ROC 0.85-0.91; Lantern Pharma report 0.94 accuracy."
+  },
+  "herg__herg": {
+   "n": 655,
+   "n_pos": 451,
+   "n_neg": 204,
+   "unparseable": 0,
+   "accuracy": 0.571,
+   "balanced_accuracy": 0.6281,
+   "sensitivity": 0.4767,
+   "specificity": 0.7794,
+   "auroc": 0.6728,
+   "confusion": {
+    "tp": 215,
+    "fp": 45,
+    "fn": 236,
+    "tn": 159
+   },
+   "task": "DIFFERENT TASK - these labels are IN-VITRO channel blockade; the tool is built and scored on CLINICAL QT history",
+   "note": "Reported for discrimination at scale, NOT as this tool's accuracy, and deliberately not allowed to set its vote weight. Fexofenadine blocks hERG in vitro and does not prolong QT in people; a rule graded on binding would score that a success while being useless."
+  },
+  "herg__herg_karim": {
+   "n": 13445,
+   "n_pos": 6718,
+   "n_neg": 6727,
+   "unparseable": 0,
+   "accuracy": 0.5949,
+   "balanced_accuracy": 0.5951,
+   "sensitivity": 0.905,
+   "specificity": 0.2851,
+   "auroc": 0.7081,
+   "confusion": {
+    "tp": 6080,
+    "fp": 4809,
+    "fn": 638,
+    "tn": 1918
+   },
+   "task": "DIFFERENT TASK - these labels are IN-VITRO channel blockade; the tool is built and scored on CLINICAL QT history",
+   "note": "Reported for discrimination at scale, NOT as this tool's accuracy, and deliberately not allowed to set its vote weight. Fexofenadine blocks hERG in vitro and does not prolong QT in people; a rule graded on binding would score that a success while being useless."
+  },
+  "descriptors__bioavailability_ma": {
+   "n": 640,
+   "n_pos": 492,
+   "n_neg": 148,
+   "unparseable": 0,
+   "accuracy": 0.7859,
+   "balanced_accuracy": 0.5395,
+   "sensitivity": 0.998,
+   "specificity": 0.0811,
+   "auroc": 0.6789,
+   "confusion": {
+    "tp": 491,
+    "fp": 136,
+    "fn": 1,
+    "tn": 12
+   },
+   "task": "RELATED TASK - oral bioavailability >= 20%, which is downstream of drug-likeness but not the same question",
+   "note": "Permeability and first-pass metabolism are in this label and are not in the Lipinski / Veber / Egan / Ghose rules. Treat a modest number as the rules being asked a harder question, not as them being broken."
+  }
+ }
+}

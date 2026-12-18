@@ -1,0 +1,34 @@
+{
+ "T1": {
+  "n_pos": 3139,
+  "n_neg": 1039,
+  "auroc": 0.5593425381145213,
+  "ap": 0.78826189474408,
+  "base_rate": 0.7513164193393969,
+  "auroc_degree_prior": 0.3367200983865622,
+  "ap_degree_prior": 0.6854150486235011
+ },
+ "T2": {
+  "n_pos": 2973,
+  "n_neg": 550,
+  "auroc": 0.49592728495856647,
+  "auroc_degree_prior": 0.29557746995688466,
+  "median_pct_pos": 0.9975199410148133,
+  "median_pct_neg": 0.9973858837723708
+ },
+ "T3": {
+  "n_unlisted_failure": 489,
+  "composite": {
+   "true_indication": 0.9945036530598566,
+   "unlisted_failure": 0.9916884509685636,
+   "unknown_drug": 0.4986594275755748,
+   "auroc_failure_vs_unknown": 0.9381187635519109
+  },
+  "degree_prior": {
+   "true_indication": 0.9672900328440244,
+   "unlisted_failure": 0.9871305047255178,
+   "unknown_drug": 0.49668208324954755,
+   "auroc_failure_vs_unknown": 0.9142227304724029
+  }
+ }
+}

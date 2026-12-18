@@ -1,0 +1,53 @@
+{
+ "source": "B3DB (github.com/theochem/B3DB), BBB+/BBB- classification set",
+ "scored": 7805,
+ "unparseable": 2,
+ "in_sample_reference": {
+  "task": "passive BBB penetration",
+  "correct": 30,
+  "n": 31,
+  "misses": {
+   "domperidone": "physicochemistry consistent with passive CNS exposure"
+  },
+  "note": "set includes salt forms, basic amines, acids and a permanent cation; no descriptor can see active efflux (P-gp) or carrier-mediated uptake"
+ },
+ "all": {
+  "n": 7805,
+  "n_pos": 4956,
+  "n_neg": 2849,
+  "accuracy": 0.6969,
+  "balanced_accuracy": 0.7269,
+  "sensitivity": 0.6156,
+  "specificity": 0.8382,
+  "auroc_mpo": 0.7944,
+  "confusion": {
+   "tp": 3051,
+   "fp": 461,
+   "fn": 1905,
+   "tn": 2388
+  }
+ },
+ "mw_le_500": {
+  "n": 6586,
+  "n_pos": 4626,
+  "n_neg": 1960,
+  "accuracy": 0.6909,
+  "balanced_accuracy": 0.7122,
+  "sensitivity": 0.6595,
+  "specificity": 0.7648,
+  "auroc_mpo": 0.7665,
+  "confusion": {
+   "tp": 3051,
+   "fp": 461,
+   "fn": 1575,
+   "tn": 1499
+  }
+ },
+ "blind_to": [
+  "carrier-mediated transport",
+  "receptor-mediated transcytosis",
+  "adsorptive-mediated transcytosis (the cationic-peptide route)",
+  "efflux pumps (P-gp) - the documented standing miss, domperidone",
+  "a disrupted/leaky barrier, as in glioma, meningitis, MS, acute injury"
+ ]
+}

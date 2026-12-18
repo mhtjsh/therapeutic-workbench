@@ -1,0 +1,42 @@
+{
+ "auprc": 0.6620753790250858,
+ "per_model": {
+  "logistic": 0.632849057815591,
+  "svm": 0.6222861014692987,
+  "xgboost": 0.6965751543870208
+ },
+ "calibration": {
+  "ece": 0.03440243425496614,
+  "brier": 0.12247474798025282,
+  "base_rate": 0.22876699122722452,
+  "brier_skill": 0.30582721201170926,
+  "calibration_intercept": 0.22929605310631693,
+  "calibration_slope": 0.9461004783218837,
+  "spiegelhalter_z": 16.639953332302706,
+  "calibrated_by_z": false,
+  "decision_region": {
+   "top_frac": 0.01,
+   "n": 311,
+   "mean_predicted": 0.9592411209372723,
+   "observed": 0.9485530546623794,
+   "ece_top1pct": 0.0415490070091019
+  }
+ },
+ "features": [
+  "mw",
+  "logp",
+  "tpsa",
+  "lipinski_ok",
+  "veber_ok",
+  "cns_mpo",
+  "is_small_molecule",
+  "is_biologic",
+  "n_targets",
+  "target_tractable",
+  "tissue_match",
+  "safety_load",
+  "black_box",
+  "withdrawn"
+ ],
+ "n_train_diseases": 1200
+}
