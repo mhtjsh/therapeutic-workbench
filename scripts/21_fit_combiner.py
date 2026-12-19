@@ -36,11 +36,14 @@ ap.add_argument("--conformal", default="mondrian_normalised",
                 help="which conformal scheme to SHIP; all three are measured and printed either way")
 ap.add_argument("--strata", type=int, default=4,
                 help="Mondrian conformal bands of disease difficulty; 1 disables stratification")
-ap.add_argument("--temporal", default="", metavar="C1,C2",
+ap.add_argument("--temporal", default="", metavar="C1,C2[,C3]",
                 help="TIME split by drug approval year: train on what was known at the end of year C1, calibrate on drugs "
                      "first approved in (C1, C2], test on drugs approved after C2. The held drugs' indication, phenotype "
                      "and contraindication rows are removed from every feature, so nothing about them is known in advance. "
-                     "Pair with a TxGNN run trained with --mode temporal.")
+                     "Pair with a TxGNN run trained with --mode temporal. "
+                     "An optional third cutoff C3 BOUNDS the test window to (C2, C3]: drugs approved after C3 are still "
+                     "held out of every feature, so there is no leakage from the future, but they are neither scored nor "
+                     "offered as candidates. That is what lets one fold's test drugs be disjoint from another's.")
 ap.add_argument("--cold-start", action="store_true",
                 help="drop every feature that depends on a drug's own recorded history (dis_transfer, pheno_treat, pheno_adr, "
                      "prior_nind and their raw copies). For drugs with no indications yet those are blind, and a model trained "
@@ -51,17 +54,23 @@ M = build_matrices()
 TEMPORAL = None
 if a.temporal:
     import scipy.sparse as _sp
-    c1, c2 = (int(x) for x in a.temporal.split(","))
+    _cuts = [int(x) for x in a.temporal.split(",")]
+    c1, c2 = _cuts[0], _cuts[1]; c3 = _cuts[2] if len(_cuts) > 2 else None
     _yr = M["drug_year"]
-    _hc = (_yr > c1) & (_yr <= c2); _ht = _yr > c2                      # cal-period and test-period drugs; undated = background
+    _hc = (_yr > c1) & (_yr <= c2)                                      # calibration-period drugs
+    _ht = (_yr > c2) & (_yr <= c3) if c3 is not None else (_yr > c2)    # test-period drugs
+    _hf = (_yr > c3) if c3 is not None else np.zeros_like(_hc)          # past the test window: held, but never scored
     IND_FULL = M["IND"]
-    _keep = _sp.diags((~(_hc | _ht)).astype(np.float32))
+    _keep = _sp.diags((~(_hc | _ht | _hf)).astype(np.float32))
     M = dict(M)
     for _k in ("IND", "PIND", "PADR", "PCON", "CON"): M[_k] = (_keep @ M[_k]).tocsr()
     M["drug_nind"] = np.asarray((M["IND"] > 0).sum(1)).ravel()
-    TEMPORAL = {"c1": c1, "c2": c2, "hc": _hc, "ht": _ht}
+    TEMPORAL = {"c1": c1, "c2": c2, "c3": c3, "hc": _hc, "ht": _ht, "hf": _hf}
     print(f"TEMPORAL split: known <= {c1}; calibrate on {int(_hc.sum())} drugs first approved {c1+1}-{c2}; "
-          f"test on {int(_ht.sum())} drugs approved after {c2}. Held drugs have no indication/phenotype/CON rows in any feature.", flush=True)
+          f"test on {int(_ht.sum())} drugs approved {c2+1}" + (f"-{c3}" if c3 is not None else " onward") + ". "
+          + (f"{int(_hf.sum())} drugs approved after {c3} are held out of every feature but never scored. "
+             if c3 is not None else "")
+          + "Held drugs have no indication/phenotype/CON rows in any feature.", flush=True)
 tx = None
 if a.txgnn != "none":
     from txgnn.infer import TxGNNInfer
@@ -143,17 +152,20 @@ else:
 print({k: len(v) for k, v in folds.items()}, flush=True)
 
 if TEMPORAL:
-    HELD_D = np.isin(D, np.where(TEMPORAL["hc"] | TEMPORAL["ht"])[0])
+    HELD_D = np.isin(D, np.where(TEMPORAL["hc"] | TEMPORAL["ht"] | TEMPORAL["hf"])[0])
     HC_D = np.isin(D, np.where(TEMPORAL["hc"])[0]); HT_D = np.isin(D, np.where(TEMPORAL["ht"])[0])
+    HF_D = np.isin(D, np.where(TEMPORAL["hf"])[0])
     def tlabels(dis, role):
         """(positives, candidate mask) for a disease in one period. train: what was known at the cutoff. cal: the
-        pairs first recorded for drugs approved in (C1, C2]. test: pairs for drugs approved after C2. Drugs
-        already known for the disease at that point are not candidates - nobody asks for what is already listed."""
+        pairs first recorded for drugs approved in (C1, C2]. test: pairs for drugs approved in the test window.
+        Drugs already known for the disease at that point are not candidates - nobody asks for what is already
+        listed. With a bounded window, drugs approved after C3 did not exist in the period being emulated, so
+        they are not candidates either, in any role."""
         known = np.asarray(IND[:, dis].todense()).ravel()[D] > 0                    # masked: train-era + undated
         full = np.asarray(IND_FULL[:, dis].todense()).ravel()[D] > 0
         if role == "train": return known, ~HELD_D
-        if role == "cal": return full & HC_D, ~known & ~HT_D
-        return full & HT_D, ~known & ~(full & HC_D)
+        if role == "cal": return full & HC_D, ~known & ~HT_D & ~HF_D
+        return full & HT_D, ~known & ~(full & HC_D) & ~HF_D
 
 # ---------------------------------------------------------------- train fold: sampled negatives
 X, Y = [], []
@@ -372,8 +384,9 @@ print("action mix:", {k: int((acts == k).sum()) for k in ACTIONS},
       " | precision of PRIORITISE:", f"{yt[acts=='PRIORITISE'].mean():.3f}" if (acts == 'PRIORITISE').any() else "n/a")
 
 report = {"mode": "temporal" if TEMPORAL else ("zeroshot" if a.zeroshot_only else "random"),
-          "temporal": ({"known_through": TEMPORAL["c1"], "calibrate_through": TEMPORAL["c2"], "held_cal_drugs": int(TEMPORAL["hc"].sum()),
-                        "held_test_drugs": int(TEMPORAL["ht"].sum())} if TEMPORAL else None), "n_diseases": {k: len(v) for k, v in folds.items()},
+          "temporal": ({"known_through": TEMPORAL["c1"], "calibrate_through": TEMPORAL["c2"], "test_through": TEMPORAL["c3"],
+                        "held_cal_drugs": int(TEMPORAL["hc"].sum()), "held_test_drugs": int(TEMPORAL["ht"].sum()),
+                        "held_future_drugs": int(TEMPORAL["hf"].sum())} if TEMPORAL else None), "n_diseases": {k: len(v) for k, v in folds.items()},
           "n_drugs": int(len(St[0])), "direction": a.direction, "base_rate": float(yc.mean()), "ranking": res, "conformal_coverage": cov, "reward_ratio": float(__import__("os").environ.get("TRAG_REWARD", 200.0)),
           "conformal_set_size": setsz, "conformal_scheme": a.conformal,
           "conformal_coverage_all_schemes": COV, "conformal_coverage_pooled": cov_pooled,

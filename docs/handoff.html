@@ -861,9 +861,12 @@
     <tr><td><b>Conformal sets are slightly conservative</b></td><td>Fixed: 0.908 at a 90% stated level, every
       difficulty band within 0.003–0.026 of nominal. It now contains slightly more than promised, which is
       the safe direction.</td></tr>
-    <tr><td><b>No temporal test</b></td><td>A random disease hold-out does not test whether we would have found
-      something <i>before</i> it was known. The honest protocol — train on evidence up to 2019, calibrate
-      2020–22, test on 2023–25 approvals — is not built.</td></tr>
+    <tr><td><b>Cold start costs most of the result</b></td><td>Two time folds were run. Training on what was
+      known at the end of 2014 and testing on drugs first approved 2017–18, with the model variant fixed in
+      advance, gives AP <b>0.111</b> and a median rank of 334 of 14,566. An earlier fold that tried five
+      variants and kept the best reported 0.163; that number did not hold. The ensemble collapses to chance on
+      a drug with no history. Testing on 2023–25 approvals, as the published alternative does, is impossible
+      here: the graph records no drug approved after 2023.</td></tr>
     <tr><td><b>Real negatives are mapped but not trained on</b></td><td>1,039 observed failures exist in the
       system and the model is measured against them; the fit still uses sampled unknowns.</td></tr>
     <tr><td><b>Biologics are largely invisible to chemistry</b></td><td>1,959 of 2,234 biologics have no
@@ -895,18 +898,18 @@
 
   <h3>Open work, in the order it would change the most</h3>
   <table class="tight">
-    <tr><td style="width:14pt"><b>1</b></td><td><b>Gene regulation.</b> Nothing in the system knows what a drug
-      <i>does</i> to gene expression — only which genes it touches. Connectivity-map style signature reversal
-      is the first candidate for an absolute <i>biological</i> criterion, and the most promising untried
-      idea.</td></tr>
+    <tr><td style="width:14pt"><b>1</b></td><td><b>Train on the real negatives.</b> 1,039 observed failures
+      sit unused in the fit, and the one test that asks about efficacy directly is at chance without
+      them.</td></tr>
     <tr><td><b>2</b></td><td><b>Hold out the remaining tools</b> against public benchmark sets, and expect the
       numbers to fall.</td></tr>
-    <tr><td><b>3</b></td><td><b>Temporal split</b> — the clearest protocol upgrade available, and the one the
-      published alternative is ahead of us on.</td></tr>
-    <tr><td><b>4</b></td><td><b>Train on the real negatives</b> — 1,039 observed failures sit unused in the
-      fit.</td></tr>
-    <tr><td><b>5</b></td><td><b>Report on PrimeKG</b>, so one number of ours sits beside numbers other people
+    <tr><td><b>3</b></td><td><b>Report on PrimeKG</b>, so one number of ours sits beside numbers other people
       publish.</td></tr>
+    <tr><td><b>4</b></td><td><b>Find a dated source past 2023</b>, so the time split can test against
+      approvals this graph could not have seen. DrugBank and ClinicalTrials.gov both carry dates the backbone
+      graph does not.</td></tr>
+    <tr><td><b>5</b></td><td><b>Separate selection from training-data volume</b> in the cold-start result. The
+      0.163 to 0.111 fall mixes the two, and one fold each cannot tell them apart.</td></tr>
   </table>
 
   <div class="box good keep" style="margin-top:10pt">

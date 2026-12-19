@@ -287,16 +287,20 @@ are not a controlled comparison (different diseases, and about 1,559 rather than
 direction is what you would expect if the earlier split flattered the model, and this is the stricter number. We have not run an ablation that isolates the cause. The
 composite still beats the popularity prior by 2.4x on AP. We quote the 80/10/10 figure as the conservative one.
 
-### Time split: train through 2018, calibrate on drugs approved 2019-2020, test on 2021-2023
+### Time split, fold A: train through 2018, calibrate on drugs approved 2019-2020, test on 2021-2023
 
 `scripts/48_temporal_split.sh`. Held drugs (approved after 2018) lose their indication, phenotype and contraindication rows
 in every feature, and TxGNN is retrained without their pairs (`runs/temporal_v1`; the 108 MiB `model.pt` is not in git). This is the
-cold-start case: a drug with no recorded indication. Undated drugs (about a third of pairs) stay as background; OptimusKG
-ends at 2023, so the windows are 2019-20 and 2021-23.
+cold-start case: a drug with no recorded indication. Undated drugs (about a third of pairs) stay as background.
+
+**There is no 2023-25 test window to build.** Farquhar's protocol trains through 2019 and tests on 2023-25 FDA approvals;
+OptimusKG's `year_of_first_approval` stops at 2023 and holds no 2024 or 2025 drug, so the latest window this data supports
+is 2021-23. That is fold A.
 
 | variant (all on the same 473 test diseases) | mean AP | Recall@50 | median rank |
 |---|---|---|---|
 | ensemble, all features | 0.0005 | 0.000 | 3,840 |
+| ensemble, all features, no TxGNN | 0.0008 | 0.000 | 3,606 |
 | ensemble, history-free | 0.0016 | 0.005 | 2,079 |
 | logistic, history-free, no TxGNN | 0.079 | 0.202 | 539 |
 | **logistic, history-free (shipped variant)** | **0.163** | **0.411** | **200** |
@@ -307,9 +311,61 @@ ends at 2023, so the windows are 2019-20 and 2021-23.
 
 Read this carefully. (1) The full ensemble **collapses to chance**: trees fit on drugs with long histories learn proxies for "well studied",
 which a new drug lacks, and it also memorises TxGNN scores on training pairs. (2) The logistic model on history-free features works, with
-AP 0.163 and median rank 200, but **we tried four variants on this one test fold and picked the best**, so 0.163 is optimistic and there is no
-untouched fold behind it. (3) Conformal coverage does **not** hold under this shift: **0.81 at a 0.90 target (shipped scheme; pooled 0.76)**. The guarantee assumes
-exchangeability and a time split breaks it. (4) The composite does not beat the gene_direct channel on AP, only on median rank.
+AP 0.163 and median rank 200, but **five variants were tried on this one test fold and the best was kept**, so 0.163 is optimistic.
+(An earlier version of this table said four and omitted the no-TxGNN ensemble row, which is now in it.) (3) Conformal coverage does
+**not** hold under this shift: **0.81 at a 0.90 target (shipped scheme; pooled 0.76)**. The guarantee assumes exchangeability and a time
+split breaks it. (4) The composite does not beat the gene_direct channel on AP, only on median rank.
+
+### Time split, fold B: the confirmation fold, with nothing selected on it
+
+`scripts/51_temporal_fold_b.sh`. Fold A's 0.163 is the best of five on a single fold, so it needed an untouched number behind it.
+Fold B trains on what was known at the end of 2014, calibrates on the 124 drugs first approved 2015-16, and tests on the 170 drugs
+first approved 2017-18. The 354 drugs approved after 2018 are stripped from every feature as well, so nothing leaks backwards from
+the future, but they are never scored and never offered as candidates (`--temporal C1,C2,C3`, the bounded test window added for this).
+Fold B's test drugs are therefore disjoint from the 2021-23 drugs the variant was chosen on. TxGNN is retrained with all 648
+post-2014 drugs held out (`runs/temporal_v2`).
+
+**One variant was fixed before the fold was run**: logistic, history-free, with TxGNN, exactly what fold A shipped. The full
+ensemble was run alongside it as a declared control for the collapse claim, not as a second candidate.
+
+| 494 test diseases, 14,566 candidate drugs | mean AP | Recall@50 | median rank |
+|---|---|---|---|
+| **logistic, history-free (pre-registered)** | **0.111** | **0.293** | **334** |
+| ensemble, all features (control) | 0.0004 | 0.000 | 4,096 |
+| gene_direct channel alone | 0.109 | 0.278 | 3,000 |
+| TxGNN channel alone | 0.059 | 0.229 | 742 |
+| popularity prior | 0.0001 | 0.000 | 12,896 |
+| random | 0.0006 | 0.001 | 7,630 |
+
+<img src="docs/img/figure3-timesplit.png" alt="Average precision across the disease split and both time folds; median rank by method on fold B; conformal coverage against its target on all three">
+
+<sub><b>Figure 3.</b> Left: what the cold-start setting costs, and what was left of fold A's figure once a fold with no
+selection on it was run. Centre: on fold B the history-free logistic model puts the median true indication at rank 334 of
+14,566 while the ensemble lands at 4,096, between random and the popularity prior. Right: the conformal sets under-cover on
+both time folds and track their target on the disease split, because a time shift breaks the exchangeability the guarantee
+needs. Calibration is unharmed by the same shift. Every number is read from the fitted artefact by
+<code>scripts/47_make_figures.py</code>.</sub>
+
+**The number went down, from 0.163 to 0.111.** That is a 32% fall, and it is the size of correction the selection warning above
+predicted. Quote 0.111 as the cold-start figure from now on; 0.163 is the in-selection number and belongs beside it only as the
+thing being corrected. The fall is not purely selection, and we cannot split the two with one fold each: fold B also trains on four
+fewer years of evidence (2,754 fewer dated drugs' worth of history) and is the harder setting for that reason too.
+
+Three things did hold. (1) **The ensemble collapse replicates**: AP 0.0004, median rank 4,096 of 14,566, on a fold it was not tuned
+against. Trees are the wrong model for a drug with no history, and that is now a finding rather than an observation on one split.
+(2) **Calibration survives the shift** where ranking does not: ECE 0.2027 raw, **0.000029** after isotonic, Brier 0.000180, and the
+decision policy still earns +0.0057 utility per pair against +0.0010 for the best fixed threshold. (3) **Conformal coverage is short
+but less short than fold A**: 0.853 against a 0.90 target (pooled 0.857; by band 0.911 / 0.864 / 0.809 / 0.853), where fold A gave
+0.808. Both under-cover. A time split breaks exchangeability and the guarantee goes with it, so the conformal set is a heuristic
+here, not a guarantee, and the system should say so when the query is a drug with no history.
+
+The ranking caveat from fold A also replicates, in a sharper form. On AP the composite and the `gene_direct` channel are the same
+model: 0.111 against 0.109. What the composite buys is the rest of the list, and it buys a lot of it: the median true indication
+sits at rank 334 against `gene_direct`'s 3,000, nine times higher. Top-of-list precision is coming from one channel; combining
+seventeen of them is what makes the whole ranking usable.
+
+Fitted artefacts: `cache/combiner_temporal_b_coldstart_logit.json` (primary) and `cache/combiner_temporal_b_ensemble.json`
+(control). Embeddings in `runs/temporal_v2/`; its 108 MiB `model.pt` is not in git and is rebuilt by the script.
 
 ---
 
@@ -350,8 +406,8 @@ question
 |---|---|---|
 | Rank all 14,920 drugs for a disease with a calibrated probability | Yes. Disease split AP 0.172 (80/10/10), 2.4x the popularity prior | Ranks trial-worthiness, not efficacy (repoDB approved vs failed AUROC 0.496) |
 | Calibration (ECE) | Yes: ECE 0.00024 on the 80/10/10 test diseases | Calibrated to the recorded-indication label; unknown pairs are treated as negatives |
-| Conformal coverage at a 0.90 target | 0.908 (900/200/200), 0.890 (80/10/10) | 0.808 under the time split: the guarantee needs exchangeability and a time shift breaks it |
-| Propose indications for a drug with no history (cold start) | Partly: history-free logistic AP 0.163, median rank 200 | Four variants tried on one test fold, so optimistic; the ensemble collapses to chance (AP 0.0005); does not beat the gene_direct channel on AP |
+| Conformal coverage at a 0.90 target | 0.908 (900/200/200), 0.890 (80/10/10) | 0.808 and 0.853 on the two time folds: the guarantee needs exchangeability and a time shift breaks it |
+| Propose indications for a drug with no history (cold start) | Partly: history-free logistic AP **0.111**, median rank 334, on a fold nothing was selected on | 0.163 was the best of five variants on one fold and did not hold; the ensemble collapses to chance on both folds (AP 0.0005, 0.0004); ties the gene_direct channel on AP and only wins on median rank |
 | Physical plausibility screen | Yes, 9 tools; BBB balanced accuracy 0.727 (B3DB, 7,805) | Weaker than published ML (0.85-0.91 AUROC); hERG 0.628; descriptors near chance; no docking or binding free energy |
 | Biologics and drugs without a structure | Ranked by graph evidence | Marked not assessable by the physics tools; SMILES covers 67.8% of drugs |
 

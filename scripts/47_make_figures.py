@@ -5,9 +5,11 @@
 Figure 1  docs/img/figure1-system.svg        the whole system, question to decision (hand-laid SVG)
 Figure 2  docs/img/figure2-uncertainty.png   reliability, conformal coverage by band and physics-tool
                                              vote weights, drawn from the live artefacts in cache/
+Figure 3  docs/img/figure3-timesplit.png     the two time folds: what survived the fold nothing was
+                                             selected on, and what the shift did to coverage
 
-Figure 2 reads cache/combiner.json, so its numbers cannot drift from the shipped model. The physics
-weights are read from cache/physics_accuracy.json when present.
+Figure 2 reads cache/combiner.json and figure 3 reads the four split artefacts, so neither can drift
+from the fitted models. The physics weights are read from cache/physics_accuracy.json when present.
 """
 from __future__ import annotations
 import json, pathlib
@@ -192,6 +194,71 @@ def figure2() -> None:
     print("wrote figure2-uncertainty.png")
 
 
+# ------------------------------------------------------------------------------------------ figure 3
+def figure3() -> None:
+    """The time split, both folds. Every number is read from the fitted artefact, so the picture cannot
+    drift from the model: fold A is the fold five variants were tried on, fold B the fold one was fixed
+    before running."""
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    rd = lambda n: json.loads((ROOT / "cache" / f"{n}.json").read_text())["report"]
+    dis, a_, b_, be = (rd("combiner_split801010"), rd("combiner_temporal_coldstart_logit"),
+                       rd("combiner_temporal_b_coldstart_logit"), rd("combiner_temporal_b_ensemble"))
+
+    fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.8), facecolor=PAPER)
+    for a in ax:
+        a.set_facecolor(PAPER)
+        for sp in ("top", "right"): a.spines[sp].set_visible(False)
+
+    # A: average precision, and how much of fold A's figure survived an untouched fold
+    a = ax[0]
+    labs = ["disease split\n(80/10/10)", "time fold A\nbest of five", "time fold B\npre-registered"]
+    vals = [dis["ranking"]["composite"]["AUPRC"], a_["ranking"]["composite"]["AUPRC"], b_["ranking"]["composite"]["AUPRC"]]
+    pops = [dis["ranking"]["degree_prior"]["AUPRC"], a_["ranking"]["degree_prior"]["AUPRC"], b_["ranking"]["degree_prior"]["AUPRC"]]
+    xs = range(3)
+    a.bar([x - 0.19 for x in xs], vals, width=0.36, color=[BLUE, GOLD, TEAL], label="composite")
+    a.bar([x + 0.19 for x in xs], pops, width=0.36, color=MUTE, alpha=.55, label="popularity prior")
+    for x, v in zip(xs, vals): a.text(x - 0.19, v + 0.004, f"{v:.3f}", ha="center", fontsize=10, fontweight="bold")
+    for x, v in zip(xs, pops): a.text(x + 0.19, v + 0.004, f"{v:.4f}", ha="center", fontsize=9, color=MUTE)
+    a.annotate("", xy=(2 - 0.19, vals[2] + 0.022), xytext=(1 - 0.19, vals[1] + 0.022),
+               arrowprops=dict(arrowstyle="->", color=ORANGE, lw=2))
+    a.text(1.5, vals[1] + 0.032, f"-{(1 - vals[2] / vals[1]) * 100:.0f}%", color=ORANGE, ha="center", fontsize=11, fontweight="bold")
+    a.set_xticks(list(xs)); a.set_xticklabels(labs, fontsize=10); a.set_ylabel("mean average precision")
+    a.set_ylim(0, max(vals) * 1.32); a.legend(frameon=False, fontsize=10)
+    a.set_title("A  What survived a fold nothing was chosen on\ncold start costs most of the disease-split result",
+                loc="left", fontsize=12, fontweight="bold")
+
+    # B: where the median true indication lands, fold B, log scale
+    a = ax[1]
+    rows = [("composite\n(history-free logistic)", b_["ranking"]["composite"]["median_rank"], TEAL),
+            ("TxGNN channel", b_["ranking"]["txgnn"]["median_rank"], BLUE),
+            ("gene_direct channel", b_["ranking"]["gene_direct"]["median_rank"], PURPLE),
+            ("ensemble (control)", be["ranking"]["composite"]["median_rank"], ORANGE),
+            ("random", b_["ranking"]["random"]["median_rank"], MUTE),
+            ("popularity prior", b_["ranking"]["degree_prior"]["median_rank"], MUTE)]
+    a.barh([r[0] for r in rows][::-1], [r[1] for r in rows][::-1], color=[r[2] for r in rows][::-1], height=.6)
+    for i, r in enumerate(rows[::-1]): a.text(r[1] * 1.08, i, f"{r[1]:,.0f}", va="center", fontsize=10)
+    a.set_xscale("log"); a.set_xlim(100, 40000)
+    a.set_xlabel(f"median rank of a true indication among {b_['n_drugs']:,} drugs (log, lower is better)")
+    a.set_title("B  Fold B: trees collapse, the linear model does not\nthe ensemble lands near random on a new drug",
+                loc="left", fontsize=12, fontweight="bold")
+
+    # C: calibration holds under the shift, conformal coverage does not
+    a = ax[2]
+    for rep, name, col in ((dis, "disease split (80/10/10)", BLUE), (a_, "time fold A", GOLD), (b_, "time fold B", TEAL)):
+        cc = rep["conformal_coverage"]; tg = sorted(float(k) for k in cc)
+        a.plot([1 - t for t in tg], [cc[f"{t:g}"] for t in tg], "o-", color=col, lw=2.2, ms=7, label=name)
+    a.plot([0.4, 1], [0.4, 1], color=MUTE, lw=1.4, ls="--", label="ideal")
+    a.set_xlabel("target coverage"); a.set_ylabel("observed coverage")
+    a.legend(frameon=False, fontsize=9.5, loc="upper left")
+    a.set_title(f"C  A time shift breaks conformal coverage\nnot calibration: fold B ECE {b_['ece_calibrated']:.6f}",
+                loc="left", fontsize=12, fontweight="bold")
+
+    fig.tight_layout()
+    fig.savefig(OUT / "figure3-timesplit.png", dpi=150, facecolor=PAPER)
+    print("wrote figure3-timesplit.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    figure1(); figure2()
+    figure1(); figure2(); figure3()

@@ -1045,12 +1045,17 @@ individual nodes. The hull is still drawn wherever it means something — select
   graph never asserted, 550 it calls indications) and the composite is measured against them — it scores
   **0.496, chance,** on the hard set. The fit still uses sampled unknowns; using the 550 asserted failures as
   explicit negatives is the obvious next step and has not been done.
-- **No time split.** A random disease hold-out does not test whether we would have found something before it
-  was known. Farquhar (SSRN 6669645) does this properly — train ≤2019, calibrate 2020–2022, test on 2023–2025
-  FDA approvals — and it is the single clearest protocol upgrade available to us. **repoDB does not supply
-  the dates**: its columns are drug/indication/NCT/status/phase and nothing else. The dates we do have are
-  `year_of_first_approval` on 3,391 drug nodes (per drug, not per indication) and the NCT ids on 55,316
-  indication edges, which ClinicalTrials.gov can date per pair. That is the route, and it is not built yet.
+- **The time split now exists, on two folds, and the honest cold-start figure is AP 0.111.** Dates come from
+  `year_of_first_approval` on 3,384 drug nodes, not from repoDB, whose columns are drug/indication/NCT/status/phase
+  and nothing else. Fold A (`scripts/48_temporal_split.sh`) trains through 2018, calibrates on 2019–20 approvals
+  and tests on 2021–23; five model variants were tried on it and the best kept, giving AP 0.163. Fold B
+  (`scripts/51_temporal_fold_b.sh`) fixed that variant in advance and tested it on the 170 drugs first approved
+  2017–18, a window fold A never scored: **AP 0.111, median rank 334 of 14,566**, a 32% fall. Quote 0.111.
+  The full ensemble collapses on both folds (AP 0.0005 and 0.0004) because trees fitted on drugs with long
+  histories learn proxies for "well studied". Calibration survives the shift (ECE 0.000029 on fold B); conformal
+  coverage does not (0.808 and 0.853 against a 0.90 target), because a time shift breaks exchangeability.
+  **Farquhar's exact protocol cannot be run here**: it tests on 2023–25 FDA approvals and OptimusKG records no
+  drug approved after 2023, so the latest window this graph supports is 2021–23.
 - **Conformal coverage is worse than the published alternative**, and by more than previously stated. Read
   from the shipped artefact: 95% target → **85.2%**, 90% → **80.5%**, 80% → **72.1%**, 50% → 47.2%. That is
   8–10 points below nominal, against Farquhar's 91.1% at a 90% level. The UI shows the measured column, not
