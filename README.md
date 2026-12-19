@@ -349,7 +349,7 @@ needs. Calibration is unharmed by the same shift. Every number is read from the 
 **The number went down, from 0.163 to 0.111.** That is a 32% fall, and it is the size of correction the selection warning above
 predicted. Quote 0.111 as the cold-start figure from now on; 0.163 is the in-selection number and belongs beside it only as the
 thing being corrected. The fall is not purely selection, and we cannot split the two with one fold each: fold B also trains on four
-fewer years of evidence (2,754 fewer dated drugs' worth of history) and is the harder setting for that reason too.
+fewer years of evidence, 2,736 dated drugs against fold A's 3,030, and is the harder setting for that reason too.
 
 Three things did hold. (1) **The ensemble collapse replicates**: AP 0.0004, median rank 4,096 of 14,566, on a fold it was not tuned
 against. Trees are the wrong model for a drug with no history, and that is now a finding rather than an observation on one split.
